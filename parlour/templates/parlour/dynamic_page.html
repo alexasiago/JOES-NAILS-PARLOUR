@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include "parlour/seo_head_partial.html" %}
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <link rel="stylesheet" href="/css/style.css?v=17">
+  {% if page.template_style == 'academy' %}<link rel="stylesheet" href="/css/academy-style.css?v=17">{% endif %}
+  <link rel="stylesheet" href="/css/responsive.css?v=17">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .dyn-hero {
+      padding: 130px 5% 70px 5%;
+      background: linear-gradient(135deg, rgba(255, 251, 251, 0.92), rgba(249, 243, 240, 0.96)), url('{{ page.featured_image|default:"/assets/beauty_salon_hero.png" }}');
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .dyn-hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: {% if page.featured_image %}1.15fr 0.85fr{% else %}1fr{% endif %};
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .dyn-hero-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+    .dyn-content-shell {
+      max-width: 980px;
+      margin: 50px auto 70px auto;
+      padding: 0 5%;
+    }
+    .dyn-content-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 40px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-dark);
+      box-shadow: 0 10px 30px rgba(45, 37, 39, 0.04);
+    }
+    .dyn-content-card h2 {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      margin: 28px 0 12px 0;
+      color: var(--text-dark);
+    }
+    .dyn-content-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      margin: 22px 0 10px 0;
+      color: var(--text-dark);
+    }
+    .dyn-content-card ul, .dyn-content-card ol {
+      margin: 0 0 20px 24px;
+    }
+    .dyn-content-card li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+{% include "parlour/body_open_tracking_partial.html" %}
+
+  <!-- Navigation Header -->
+  <header class="header" id="header">
+    <div class="nav-container">
+      <a href="/" class="logo">
+        <span class="logo-text">{{ business_info.business_name|default:"JOE'S NAILS PARLOUR"|upper }}</span>
+      </a>
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/academy.html">Academy</a></li>
+          <li><a href="/#loyal-club">Loyal Club</a></li>
+          <li><a href="/#services">Services</a></li>
+          <li><a href="/#pricelist">Pricelist</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          {% for dpage in nav_dynamic_pages %}
+          <li><a href="{{ dpage.get_absolute_url }}" {% if dpage.slug == page.slug %}style="color:var(--gold); font-weight:700;"{% endif %}>{{ dpage.get_nav_text }}</a></li>
+          {% endfor %}
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="{{ page.cta_primary_url|default:'/#booking-section' }}" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.75rem;">{{ page.cta_primary_label|default:"Book Now" }}</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="dyn-hero">
+    <div class="dyn-hero-inner">
+      <div>
+        <nav style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;" aria-label="Breadcrumb">
+          <a href="/" style="color:var(--gold); text-decoration:none; font-weight:600;">Home</a> / <span>{{ page.title }}</span>
+        </nav>
+        {% if page.subtitle %}
+        <span class="section-subtitle" style="display:block; text-align:left; margin-bottom:8px;">{{ page.subtitle }}</span>
+        {% endif %}
+        <h1 style="font-family:var(--font-serif); font-size:2.4rem; color:var(--text-dark); line-height:1.25; margin:0 0 16px 0;">
+          {{ page.get_effective_h1 }}
+        </h1>
+        {% if page.excerpt %}
+        <p style="color:var(--text-muted); font-size:1rem; line-height:1.65; margin:0 0 24px 0;">
+          {{ page.excerpt }}
+        </p>
+        {% endif %}
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          {% if page.cta_primary_label %}
+          <a href="{{ page.cta_primary_url|default:'/#booking-section' }}" class="btn btn-gold" style="padding:12px 24px;">{{ page.cta_primary_label }}</a>
+          {% endif %}
+          {% if page.cta_secondary_label %}
+          <a href="{{ page.cta_secondary_url|default:'https://wa.me/254795005029' }}" class="btn btn-outline" style="padding:12px 24px;">{{ page.cta_secondary_label }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if page.featured_image %}
+      <div style="border-radius:14px; overflow:hidden; border:2px solid var(--gold); box-shadow:0 15px 35px rgba(45,37,39,0.12);">
+        <img src="{{ page.featured_image }}" alt="{{ page.featured_image_alt|default:page.title }}" style="width:100%; max-height:380px; object-fit:cover; display:block;">
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Main Dynamic Page Content -->
+  <main class="dyn-content-shell">
+    <article class="dyn-content-card">
+      {{ page.content|safe }}
+    </article>
+
+    <!-- Optional FAQ Section (Requirement 4.1 & 7.3) -->
+    {% if faq_items %}
+    <section style="margin-top:45px;">
+      <div class="section-title-wrapper">
+        <span class="section-subtitle">Questions &amp; Answers</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        {% for faq in faq_items %}
+        <div style="background:var(--white); border:1px solid var(--border-color); border-radius:10px; padding:20px 24px;">
+          <h3 style="font-family:var(--font-serif); font-size:1.12rem; margin:0 0 8px 0; color:var(--text-dark);">{{ faq.question }}</h3>
+          <p style="color:var(--text-muted); font-size:0.93rem; margin:0; line-height:1.65;">{{ faq.answer }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if page.show_booking_banner %}
+    <section style="margin-top:50px; background:linear-gradient(135deg, #2D2527, #1c1718); color:#fff; padding:40px; border-radius:14px; text-align:center; border:1px solid var(--gold);">
+      <span style="color:var(--gold); font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; font-weight:700;">{{ business_info.business_name|default:"Joe's Nails Bar" }} • {{ business_info.physical_address|default:"Joari Building, Lumumba Drive, Roysambu" }}</span>
+      <h2 style="font-family:var(--font-serif); font-size:2rem; color:#fff; margin:10px 0 14px 0;">Ready to Experience Luxury Beauty?</h2>
+      <p style="color:#ccc; max-width:600px; margin:0 auto 24px auto; font-size:0.95rem;">Reserve your 2-hour VIP session online or chat directly with our team on WhatsApp.</p>
+      <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+        <a href="/#booking-section" class="btn btn-gold" style="padding:12px 26px;">Book Appointment Online</a>
+        <a href="https://wa.me/{{ business_info.whatsapp_number|default:'254795005029' }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="border-color:#25D366; color:#25D366; padding:12px 26px;">WhatsApp: {{ business_info.phone_number|default:"0795 005 029" }}</a>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <h4 style="font-family:var(--font-serif); font-size: 1.4rem; color: var(--white); margin-bottom: 15px;">{{ business_info.business_name|default:"JOE'S NAILS PARLOUR"|upper }}</h4>
+        <p>{{ business_info.business_description }}</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="/">Salon Homepage</a></li>
+          <li><a href="/academy.html">Legend K Academy</a></li>
+          <li><a href="/blog/">Beauty Blog</a></li>
+          {% for fpage in footer_quick_pages %}
+          <li><a href="{{ fpage.get_absolute_url }}">{{ fpage.get_footer_text }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact &amp; Hours</h4>
+        <ul class="footer-links">
+          <li>{{ business_info.physical_address|default:"Joari Building, Lumumba Drive, Roysambu, Nairobi" }}</li>
+          <li>Phone: {{ business_info.phone_number|default:"0795005029" }}</li>
+          <li>{{ business_info.opening_hours|default:"Mon - Sun: 8:00 AM - 10:00 PM" }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 {{ business_info.business_name|default:"Joe's Nails Bar" }}. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+{% include "parlour/body_close_tracking_partial.html" %}
+</body>
+</html>

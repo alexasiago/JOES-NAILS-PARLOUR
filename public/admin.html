@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Joe's Nails Bar Loyalty Portal & SMS Campaign Manager</title>
+  <!-- Force blank transparent favicon so browser tab displays no logo -->
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <script>
+    (function() {
+      var link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+      link.type = 'image/png';
+      link.rel = 'shortcut icon';
+      link.href = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+      document.getElementsByTagName('head')[0].appendChild(link);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/admin-style.css">
+  <link rel="stylesheet" href="css/spinner.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  
+  <!-- CDN Links for Icons and Charts -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+
+  <!-- ==========================================
+       ADMIN LOGIN WINDOW
+       ========================================== -->
+  <div class="admin-login-body" id="login-overlay">
+    <div class="login-card">
+      <h2 class="login-logo">JOE'S NAILS PARLOUR</h2>
+      <span class="login-subtitle">Administration Portal</span>
+      
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label" for="login-email">Admin Email Address</label>
+          <input type="email" id="login-email" class="form-input" placeholder="Enter admin email" required>
+        </div>
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label" for="login-password">Admin Password</label>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+        </div>
+        <div id="login-error-msg" style="color: #dc3545; font-size: 0.85rem; margin-bottom: 20px; display: none;">Invalid credentials. Please try again.</div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Authenticate & Access</button>
+        <div style="margin-top: 15px; font-size: 0.78rem; color: #888; text-align: center;">
+          Default Login: <strong style="color:var(--gold)">info@joesnailsparlour.co.ke</strong> / <strong style="color:var(--gold)">admin123</strong>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       ADMIN MAIN LAYOUT
+       ========================================== -->
+  <div id="admin-dashboard-container" style="display: none; flex-direction: column;">
+    
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="admin-brand">
+        <h2 style="font-family: var(--font-serif); font-size: clamp(1.15rem, 2.5vw, 1.5rem); letter-spacing: 1px; color: var(--text-dark); white-space: nowrap;">JOE'S NAILS PARLOUR</h2>
+        <span class="admin-badge">Admin Dashboard</span>
+      </div>
+      
+      <div class="admin-user" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <a href="/blog/" target="_blank" class="btn btn-outline" style="padding:5px 12px; font-size:0.75rem;">View Blog</a>
+        <a href="/sitemap.xml" target="_blank" class="btn btn-outline" style="padding:5px 12px; font-size:0.75rem;">Sitemap.xml</a>
+        <span style="font-size: 0.88rem; color: #ccc;">Role: <strong id="admin-role-badge" style="color:var(--gold)">Super Administrator</strong></span>
+        <button onclick="handleAdminLogout()" class="admin-logout"><i data-lucide="log-out" style="width: 18px; vertical-align: middle;"></i> Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-container">
+      
+      <!-- Admin Sidebar Navigation -->
+      <aside class="admin-sidebar">
+        <ul class="sidebar-menu">
+          <li style="padding: 8px 18px 4px 18px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); font-weight: 700; opacity: 0.85;">Salon &amp; Academy</li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link active" onclick="switchAdminTab('overview', event)">
+              <i data-lucide="home"></i> Overview
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('hero-banner', event)">
+              <i data-lucide="image"></i> Homepage Hero Image
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('members', event)">
+              <i data-lucide="users"></i> Loyal Club VIPs
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('bookings', event)">
+              <i data-lucide="calendar"></i> Bookings Manager
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('gallery', event)">
+              <i data-lucide="image"></i> Gallery Manager (Salon)
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('academy', event, 'gallery')">
+              <i data-lucide="images"></i> Academy Carousel Photos
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('services', event)">
+              <i data-lucide="layers"></i> Premium Services
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('offers', event)">
+              <i data-lucide="percent"></i> Offers Scheduler
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('analytics', event)">
+              <i data-lucide="bar-chart-3"></i> Analytics
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('loyalty', event)">
+              <i data-lucide="message-square"></i> Loyalty Messaging
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('academy', event)">
+              <i data-lucide="graduation-cap"></i> Legend K Academy
+            </a>
+          </li>
+
+          <!-- ==========================================
+               SEO & DYNAMIC CMS MANAGEMENT (12 SECTIONS)
+               ========================================== -->
+          <li style="padding: 18px 18px 6px 18px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); font-weight: 700;">SEO &amp; Content CMS</li>
+          <li class="sidebar-item" data-seo-nav="seo-dashboard">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-dashboard', event)">
+              <i data-lucide="gauge"></i> 1. SEO Dashboard
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-pages">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-pages', event)">
+              <i data-lucide="search"></i> 2. Page SEO Settings
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-content">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-content', event)">
+              <i data-lucide="edit-3"></i> 3. Content Editor
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-blog">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-blog', event)">
+              <i data-lucide="file-text"></i> 4. Blog Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-dynamic-pages">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-dynamic-pages', event)">
+              <i data-lucide="layout"></i> 5. Pages Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-images">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-images', event)">
+              <i data-lucide="image-plus"></i> 6. Image SEO Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-schemas">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-schemas', event)">
+              <i data-lucide="code-2"></i> 7. Schema Markup
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-faqs">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-faqs', event)">
+              <i data-lucide="help-circle"></i> 8. FAQ Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-redirects">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-redirects', event)">
+              <i data-lucide="shuffle"></i> 9. Redirect Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-robots">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-robots', event)">
+              <i data-lucide="bot"></i> 10. Robots.txt Manager
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-business">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-business', event)">
+              <i data-lucide="building-2"></i> 11. Business Information
+            </a>
+          </li>
+          <li class="sidebar-item" data-seo-nav="seo-tracking">
+            <a href="#" class="sidebar-link" onclick="switchAdminTab('seo-tracking', event)">
+              <i data-lucide="activity"></i> 12. Global Tracking Codes
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Main Dash Content Pane -->
+      <main class="admin-main">
+        
+        <!-- ==========================================
+             TAB 1: OVERVIEW
+             ========================================== -->
+        <section class="admin-section active" id="sec-overview">
+          <h2 class="admin-section-title">Dashboard Overview</h2>
+          
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <div class="stat-card-icon"><i data-lucide="users"></i></div>
+              <div class="stat-card-info">
+                <span class="stat-card-val" id="stat-total-members">0</span>
+                <span class="stat-card-lbl">Total Members</span>
+              </div>
+            </div>
+            
+            <div class="admin-stat-card">
+              <div class="stat-card-icon"><i data-lucide="image"></i></div>
+              <div class="stat-card-info">
+                <span class="stat-card-val" id="stat-total-gallery">0</span>
+                <span class="stat-card-lbl">Gallery Photos</span>
+              </div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div class="stat-card-icon"><i data-lucide="award"></i></div>
+              <div class="stat-card-info">
+                <span class="stat-card-val" id="stat-active-offers">0</span>
+                <span class="stat-card-lbl">Active Offers</span>
+              </div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div class="stat-card-icon"><i data-lucide="calendar"></i></div>
+              <div class="stat-card-info">
+                <span class="stat-card-val" id="stat-total-bookings">0</span>
+                <span class="stat-card-lbl">Total Bookings</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action: Homepage Hero Image (1st Section) -->
+          <div style="background: rgba(197, 155, 39, 0.12); border: 2px solid var(--gold); border-radius: 10px; padding: 14px 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(197, 155, 39, 0.25); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem;">
+                <i data-lucide="image"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0; font-size: 0.95rem; color: var(--text-dark);">Homepage Hero Banner (1st Section)</h4>
+                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Change the primary background photo in Section 1 (the main top banner) on the front page.</p>
+              </div>
+            </div>
+            <button onclick="switchAdminTab('hero-banner', event);" class="btn btn-gold" style="padding: 8px 18px; font-size: 0.82rem; font-weight: 600;">
+              <i data-lucide="edit" style="width: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px;"></i> Edit 1st Section Hero Image
+            </button>
+          </div>
+
+          <!-- Quick Action: Homepage Legend K Academy Image -->
+          <div style="background: rgba(197, 155, 39, 0.08); border: 1px solid rgba(197, 155, 39, 0.3); border-radius: 10px; padding: 14px 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(197, 155, 39, 0.15); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem;">
+                <i data-lucide="graduation-cap"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0; font-size: 0.95rem; color: var(--text-dark);">Legend K Academy Homepage Image</h4>
+                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Change the training studio photo in Section 2 ("Master Professional Beauty & Tech") on the front page.</p>
+              </div>
+            </div>
+            <button onclick="switchAdminTab('academy', event); switchAcademySubTab('media', event);" class="btn btn-gold" style="padding: 8px 18px; font-size: 0.82rem; font-weight: 600;">
+              <i data-lucide="image" style="width: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px;"></i> Edit Homepage Image
+            </button>
+          </div>
+
+          <!-- Quick Action: Academy Gallery Carousel Photos & Ribbons -->
+          <div style="background: rgba(197, 155, 39, 0.08); border: 1px dashed var(--gold); border-radius: 10px; padding: 14px 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(197, 155, 39, 0.15); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem;">
+                <i data-lucide="images"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0; font-size: 0.95rem; color: var(--text-dark);">Academy Gallery Carousel Photos & Ribbon Descriptions</h4>
+                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Change carousel photos, ribbon banner descriptions, categories, and lightbox details on the Academy portal.</p>
+              </div>
+            </div>
+            <button onclick="switchAdminTab('academy', event, 'gallery');" class="btn btn-gold" style="padding: 8px 18px; font-size: 0.82rem; font-weight: 600;">
+              <i data-lucide="edit-3" style="width: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px;"></i> Edit Carousel Photos
+            </button>
+          </div>
+
+          <div class="overview-layout-grid">
+            <!-- Recent Registrations Table -->
+            <div class="table-wrapper" style="padding: 25px;">
+              <h3 style="font-family: var(--font-sans); margin-bottom: 20px; font-size: 1.1rem; color: var(--gold);">Recent Loyal Club VIP Signups</h3>
+              <table class="admin-table" id="recent-members-table">
+                <thead>
+                  <tr>
+                    <th>VIP ID</th>
+                    <th>Customer Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Services</th>
+                    <th class="hide-mobile">Date Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Upcoming Birthdays Widget -->
+            <div class="table-wrapper" style="padding: 25px;">
+              <h3 style="font-family: var(--font-sans); margin-bottom: 20px; font-size: 1.1rem; color: var(--gold);">Upcoming Birthdays</h3>
+              <ul class="vip-benefits" id="upcoming-birthdays-list" style="margin-bottom:0;">
+                <!-- Injected dynamically -->
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 2: GOLD CLUB MANAGEMENT
+             ========================================== -->
+        <section class="admin-section" id="sec-members">
+          <h2 class="admin-section-title">Loyal Club Loyalty Database</h2>
+          
+          <div class="admin-actions-bar">
+            <div class="admin-filters">
+              <select class="admin-select" id="filter-service" onchange="fetchMembers()">
+                <option value="">Filter By Service</option>
+                <option value="Nails">Nails</option>
+                <option value="Eyelashes">Eyelashes</option>
+                <option value="Eyebrows">Eyebrows</option>
+                <option value="Facials">Facials</option>
+                <option value="Makeup">Makeup</option>
+                <option value="Piercing">Piercing</option>
+
+              </select>
+              
+              <select class="admin-select" id="filter-birthday-month" onchange="fetchMembers()">
+                <option value="">Filter Birthday Month</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+              
+              <input type="date" class="admin-select" id="filter-date" onchange="fetchMembers()" title="Filter Registration Date">
+              <button onclick="clearMemberFilters()" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.8rem;">Clear Filters</button>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+              <div class="admin-search-wrapper">
+                <i data-lucide="search" class="admin-search-icon"></i>
+                <input type="text" class="admin-search-input" id="search-member-input" placeholder="Search name/phone/ID..." onkeyup="fetchMembers()">
+              </div>
+              <button onclick="exportTableToCSV('members')" class="btn btn-dark" style="padding: 10px 18px; font-size: 0.8rem;"><i data-lucide="download" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> CSV Export</button>
+              <button onclick="exportTableToCSV('members')" class="btn btn-gold" style="padding: 10px 18px; font-size: 0.8rem;"><i data-lucide="download" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Excel Export</button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="admin-table" id="full-members-table">
+              <thead>
+                <tr>
+                  <th>VIP ID</th>
+                  <th>Full Name</th>
+                  <th>WhatsApp Phone</th>
+                  <th class="hide-mobile">Birthday Date</th>
+                  <th>Registered Services</th>
+                  <th>Total Visits</th>
+                  <th class="hide-mobile">Date Joined</th>
+                  <th class="hide-mobile">Last SMS Sent</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 3: BOOKINGS MANAGER
+             ========================================== -->
+        <section class="admin-section" id="sec-bookings">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title" style="margin-bottom:0; border:none; padding:0;">Client Bookings Manager</h2>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button onclick="filterBookingsToday()" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.8rem;">
+                <i data-lucide="calendar" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Today's Schedule
+              </button>
+              <button onclick="filterBookingsTomorrow()" class="btn btn-dark" style="padding: 8px 16px; font-size: 0.8rem;">
+                Tomorrow
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Day View Highlight Banner -->
+          <div id="booking-day-banner" style="background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.25); border-radius: 8px; padding: 15px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <span style="font-size: 0.75rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; display: block; font-weight: 700;">Individual Day View</span>
+              <h3 style="font-size: 1.2rem; color: var(--text-dark); margin: 0;" id="booking-day-title">All Upcoming Appointments</h3>
+            </div>
+            <div style="display: flex; gap: 15px; font-size: 0.85rem; color: var(--text-muted);" id="booking-day-stats">
+              <span>Total: <strong style="color:var(--text-dark)" id="day-stat-total">0</strong></span>
+              <span>Pending: <strong style="color:var(--gold)" id="day-stat-pending">0</strong></span>
+              <span>Confirmed: <strong style="color:#28a745" id="day-stat-confirmed">0</strong></span>
+            </div>
+          </div>
+          
+          <div class="admin-actions-bar">
+            <div class="admin-filters">
+              <label style="font-size:0.8rem; color:var(--gold); display:flex; align-items:center; gap:6px;">
+                <i data-lucide="calendar-days" style="width:16px;"></i> Pick Day:
+              </label>
+              <input type="date" class="admin-select" id="filter-booking-date" onchange="fetchBookings()" title="Filter Booking Date">
+              
+              <select class="admin-select" id="filter-booking-status" onchange="fetchBookings()">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Completed">Completed</option>
+              </select>
+              
+              <button onclick="clearBookingFilters()" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.8rem;">Show All Days</button>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+              <div class="admin-search-wrapper">
+                <i data-lucide="search" class="admin-search-icon"></i>
+                <input type="text" class="admin-search-input" id="search-booking-input" placeholder="Search name/phone..." onkeyup="fetchBookings()">
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="admin-table" id="bookings-table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer Name</th>
+                  <th>WhatsApp Phone</th>
+                  <th>Preferred Date & Slot</th>
+                  <th>Status</th>
+                  <th>Submitted On</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 4: GALLERY MANAGEMENT
+             ========================================== -->
+        <section class="admin-section" id="sec-gallery">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title" style="margin-bottom:0; border:none; padding:0;">Gallery Portfolio Manager</h2>
+            <button onclick="openAddPhotoModal()" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.8rem; flex-shrink:0;"><i data-lucide="plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Add New Design</button>
+          </div>
+
+          <!-- Quick link to Academy Gallery Carousel from Salon Gallery Manager -->
+          <div style="background: rgba(197, 155, 39, 0.08); border: 1px dashed var(--gold); border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <span style="font-size: 0.82rem; font-weight: 600; color: var(--gold);">🎓 Legend K Academy Gallery (Carousel)</span>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin: 2px 0 0 0;">Looking to add or edit photos & ribbons on the Academy website page carousel?</p>
+            </div>
+            <button onclick="switchAdminTab('academy', event); switchAcademySubTab('gallery', event);" class="btn btn-gold" style="padding: 6px 14px; font-size: 0.78rem;">
+              <i data-lucide="image" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Open Academy Gallery Manager
+            </button>
+          </div>
+          
+          <div class="gallery-grid" id="admin-gallery-grid">
+            <!-- Injected dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB: PREMIUM SERVICES MANAGEMENT
+             ========================================== -->
+        <section class="admin-section" id="sec-services">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title" style="margin-bottom:0; border:none; padding:0;">Premium Services Manager</h2>
+            <button onclick="openAddServiceModal()" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.8rem; flex-shrink:0;"><i data-lucide="plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Add New Service</button>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">Upload and customize featured service photos, titles, and descriptions shown on the client website.</p>
+          
+          <div class="gallery-grid" id="admin-services-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+            <!-- Injected dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 5: OFFERS MANAGEMENT
+             ========================================== -->
+        <section class="admin-section" id="sec-offers">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title" style="margin-bottom:0; border:none; padding:0;">Offers & Discounts Scheduler</h2>
+            <button onclick="openAddOfferModal()" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.8rem; flex-shrink:0;"><i data-lucide="plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Create Offer</button>
+          </div>
+          
+          <div class="gallery-grid" id="admin-offers-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+            <!-- Injected dynamically -->
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 6: ANALYTICS VISUALISATIONS
+             ========================================== -->
+        <section class="admin-section" id="sec-analytics">
+          <h2 class="admin-section-title">Business Analytics & Growth</h2>
+          
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h3 style="font-family: var(--font-sans); margin-bottom: 20px; font-size: 1.1rem; color: var(--gold);">Popular Services Demand</h3>
+              <div style="height: 300px; position:relative;">
+                <canvas id="chart-popular-services"></canvas>
+              </div>
+            </div>
+            
+            <div class="analytics-card">
+              <h3 style="font-family: var(--font-sans); margin-bottom: 20px; font-size: 1.1rem; color: var(--gold);">Loyal Club Customer Growth</h3>
+              <div style="height: 300px; position:relative;">
+                <canvas id="chart-customer-growth"></canvas>
+              </div>
+            </div>
+          </div>
+          
+          <div class="analytics-grid">
+            <div class="analytics-card" style="grid-column: 1/-1;">
+              <h3 style="font-family: var(--font-sans); margin-bottom: 20px; font-size: 1.1rem; color: var(--gold);">Campaign Delivery Distribution (SMS)</h3>
+              <div style="height: 250px; position:relative;">
+                <canvas id="chart-sms-performance"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+            <!-- ==========================================
+             TAB 7: LOYALTY MESSAGING CENTER
+             ========================================== -->
+        <section class="admin-section" id="sec-loyalty">
+          <h2 class="admin-section-title">Loyalty Messaging Center</h2>
+          
+          <div class="loyalty-tabs-nav" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:15px;">
+            <button class="filter-btn active" id="subtab-btn-visits" onclick="switchLoyaltySubTab('visits', event)">Today's Visits</button>
+            <button class="filter-btn" id="subtab-btn-birthdays-today" onclick="switchLoyaltySubTab('birthdays-today', event)">Birthdays Today</button>
+            <button class="filter-btn" id="subtab-btn-birthdays-tomorrow" onclick="switchLoyaltySubTab('birthdays-tomorrow', event)">Early Birthday Wishes (Tomorrow)</button>
+            <button class="filter-btn" id="subtab-btn-eligible-5pct" onclick="switchLoyaltySubTab('eligible-5pct', event)">5% Discount Club</button>
+            <button class="filter-btn" id="subtab-btn-templates" onclick="switchLoyaltySubTab('templates', event)">Edit Templates</button>
+          </div>
+
+          <!-- SUB-TAB 1: TODAY'S VISITS -->
+          <div class="loyalty-sub-section active" id="sub-sec-visits">
+            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem;">
+              List of clients who visited today. Click "Send Thank You Note" to send a manual thank you message on WhatsApp.
+            </div>
+            <div class="table-wrapper">
+              <table class="admin-table" id="loyalty-visits-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Client Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Services Received</th>
+                    <th>Visit Number</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: BIRTHDAYS TODAY -->
+          <div class="loyalty-sub-section" id="sub-sec-birthdays-today" style="display:none;">
+            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem;">
+              Clients celebrating their birthday today. Click "Send Birthday Wish" to send them congratulations on WhatsApp.
+            </div>
+            <div class="table-wrapper">
+              <table class="admin-table" id="loyalty-birthdays-today-table">
+                <thead>
+                  <tr>
+                    <th>VIP ID</th>
+                    <th>Client Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Birthday Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: BIRTHDAYS TOMORROW -->
+          <div class="loyalty-sub-section" id="sub-sec-birthdays-tomorrow" style="display:none;">
+            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem;">
+              Clients celebrating their birthday tomorrow. Send them early wishes and offer them a 5% discount on WhatsApp.
+            </div>
+            <div class="table-wrapper">
+              <table class="admin-table" id="loyalty-birthdays-tomorrow-table">
+                <thead>
+                  <tr>
+                    <th>VIP ID</th>
+                    <th>Client Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Birthday Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 4: 5% DISCOUNT CLUB -->
+          <div class="loyalty-sub-section" id="sub-sec-eligible-5pct" style="display:none;">
+            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem;">
+              VIP members who have reached 5 visits (or a multiple of 5) and are eligible for a 5% discount. Send them their special coupon on WhatsApp.
+            </div>
+            <div class="table-wrapper">
+              <table class="admin-table" id="loyalty-eligible-table">
+                <thead>
+                  <tr>
+                    <th>VIP ID</th>
+                    <th>Client Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Total Visits</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 5: EDIT MESSAGING TEMPLATES -->
+          <div class="loyalty-sub-section" id="sub-sec-templates" style="display:none;">
+            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.85rem;">
+              Edit the message templates that are sent to customers. Use <code>{Customer Name}</code> for the client's name, <code>{Selected Services}</code> for services, and <code>{Visit Count}</code> for the visit number.
+            </div>
+            
+            <form id="loyalty-templates-form" style="display: flex; flex-direction: column; gap: 20px; max-width: 800px; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+              
+              <div class="form-group">
+                <label for="template-thankyou" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gold);">Thank You Note Template</label>
+                <textarea id="template-thankyou" rows="4" class="form-control" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 10px; color: white; resize: vertical; font-family: inherit; font-size: 0.9rem;" placeholder="Thank you message..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="template-birthday" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gold);">Birthday Wish Template</label>
+                <textarea id="template-birthday" rows="4" class="form-control" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 10px; color: white; resize: vertical; font-family: inherit; font-size: 0.9rem;" placeholder="Birthday wish message..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="template-early-birthday" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gold);">Early Birthday Wish Template</label>
+                <textarea id="template-early-birthday" rows="4" class="form-control" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 10px; color: white; resize: vertical; font-family: inherit; font-size: 0.9rem;" placeholder="Early birthday message..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="template-reward-5pct" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gold);">5% Discount Reward Template</label>
+                <textarea id="template-reward-5pct" rows="4" class="form-control" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 10px; color: white; resize: vertical; font-family: inherit; font-size: 0.9rem;" placeholder="5% reward message..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="template-welcome" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gold);">Loyal Club Welcome Template (Client Face)</label>
+                <textarea id="template-welcome" rows="4" class="form-control" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 10px; color: white; resize: vertical; font-family: inherit; font-size: 0.9rem;" placeholder="Welcome message..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-gold" style="align-self: flex-start; padding: 10px 20px;">
+                <i data-lucide="save" style="width:16px; display:inline-block; vertical-align:-3px; margin-right:6px;"></i> Save Templates
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 9: LEGEND K ACADEMY MANAGEMENT
+             ========================================== -->
+        <section class="admin-section" id="sec-academy">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">Legend K Beauty Academy Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Edit accredited courses, tuition fees, curriculum, and manage campus life gallery activity cards.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button onclick="switchAcademySubTab('students', event)" class="btn filter-btn active" id="subtab-btn-acad-students" style="padding: 8px 18px; font-size: 0.8rem;">
+                <i data-lucide="user-check" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Students Applying <span id="acad-students-badge" style="background:var(--gold); color:#000; font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:4px;">0</span>
+              </button>
+              <button onclick="switchAcademySubTab('courses', event)" class="btn filter-btn" id="subtab-btn-acad-courses" style="padding: 8px 18px; font-size: 0.8rem;">
+                <i data-lucide="book-open" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Academy Courses
+              </button>
+              <button onclick="switchAcademySubTab('gallery', event)" class="btn filter-btn" id="subtab-btn-acad-gallery" style="padding: 8px 18px; font-size: 0.8rem;">
+                <i data-lucide="image" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Academy Gallery (Carousel)
+              </button>
+              <button onclick="switchAcademySubTab('media', event)" class="btn filter-btn" id="subtab-btn-acad-media" style="padding: 8px 18px; font-size: 0.8rem;">
+                <i data-lucide="sparkles" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Homepage & Site Media
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-view 0: Students Applying Table Manager -->
+          <div id="acad-subview-students">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h3 style="font-size:1.1rem; color:var(--text-dark); margin:0;">Students Applying (Admissions & Inquiries)</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Real-time feed of students applying online from the website and academy portal</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button onclick="openAddAcademyStudentModal()" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.8rem;">
+                  <i data-lucide="user-plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Register Walk-In Student
+                </button>
+                <button onclick="exportAcademyStudentsCSV()" class="btn btn-dark" style="padding: 8px 16px; font-size: 0.8rem;">
+                  <i data-lucide="download" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Export CSV
+                </button>
+                <button onclick="fetchAcademyStudents()" class="btn btn-outline" style="padding: 8px 14px; font-size: 0.8rem;" title="Refresh List">
+                  <i data-lucide="refresh-cw" style="width:14px; display:inline-block; vertical-align:-2px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:15px; margin-bottom:20px;">
+              <div style="background:var(--dark-surface); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 16px;">
+                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Total Applicants</span>
+                <div id="stat-students-total" style="font-size:1.5rem; font-weight:700; color:var(--gold); margin-top:4px;">0</div>
+              </div>
+              <div style="background:var(--dark-surface); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 16px;">
+                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Pending Inquiries</span>
+                <div id="stat-students-pending" style="font-size:1.5rem; font-weight:700; color:#f39c12; margin-top:4px;">0</div>
+              </div>
+              <div style="background:var(--dark-surface); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 16px;">
+                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Contacted</span>
+                <div id="stat-students-contacted" style="font-size:1.5rem; font-weight:700; color:#3498db; margin-top:4px;">0</div>
+              </div>
+              <div style="background:var(--dark-surface); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:12px 16px;">
+                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Admitted / Enrolled</span>
+                <div id="stat-students-admitted" style="font-size:1.5rem; font-weight:700; color:#2ecc71; margin-top:4px;">0</div>
+              </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div style="display:flex; gap:12px; margin-bottom:15px; flex-wrap:wrap; align-items:center;">
+              <div style="flex:1; min-width:240px; position:relative;">
+                <input type="text" id="acad-students-search" oninput="filterAcademyStudents()" placeholder="Search applicant by name, phone or ID..." class="form-input" style="padding-left:36px; height:38px; font-size:0.85rem;">
+                <i data-lucide="search" style="position:absolute; left:12px; top:11px; width:15px; color:var(--text-muted);"></i>
+              </div>
+              <div style="min-width:180px;">
+                <select id="acad-students-course-filter" onchange="filterAcademyStudents()" class="form-input" style="height:38px; font-size:0.82rem;">
+                  <option value="">All Courses</option>
+                  <option value="Nail">Nail Technology</option>
+                  <option value="Lash">Lash Artistry</option>
+                  <option value="Microshading">Ombré Microshading</option>
+                  <option value="Lip">Lip Blush PMU</option>
+                  <option value="Makeup">Makeup Artistry</option>
+                  <option value="Diploma">Executive Diploma</option>
+                </select>
+              </div>
+              <div style="min-width:150px;">
+                <select id="acad-students-status-filter" onchange="filterAcademyStudents()" class="form-input" style="height:38px; font-size:0.82rem;">
+                  <option value="">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Admitted">Admitted</option>
+                  <option value="Enrolled">Enrolled</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Table of Students Applying -->
+            <div class="table-wrapper">
+              <table class="admin-table" id="academy-students-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Applicant Full Name</th>
+                    <th>WhatsApp Phone</th>
+                    <th>Selected Program</th>
+                    <th>Batch</th>
+                    <th>Experience</th>
+                    <th>Date Applied</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="academy-students-tbody">
+                  <!-- Injected dynamically via admin.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-view 1: Courses Manager -->
+          <div id="acad-subview-courses" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="font-size:1.1rem; color:var(--text-dark); margin:0;">Certification Programs & Courses</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Shown on the public academy portal and registration forms</span>
+              </div>
+              <button onclick="openAddAcademyCourseModal()" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.8rem;">
+                <i data-lucide="plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Add New Course
+              </button>
+            </div>
+
+            <!-- Notice pointing to Homepage Section 2 Image -->
+            <div style="background: rgba(197, 155, 39, 0.08); border: 1px dashed var(--gold); border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-size: 0.82rem; font-weight: 600; color: var(--gold);">⭐ Homepage Section 2 Showcase Image</span>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin: 2px 0 0 0;">Looking to change the training classroom photo displayed in Section 2 ("Master Professional Beauty & Tech") on the homepage?</p>
+              </div>
+              <button onclick="switchAcademySubTab('media', event);" class="btn btn-gold" style="padding: 6px 14px; font-size: 0.78rem;">
+                <i data-lucide="sparkles" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Edit Homepage Section 2 Image
+              </button>
+            </div>
+
+            <div class="gallery-grid" id="admin-acad-courses-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+              <!-- Injected dynamically via admin.js -->
+            </div>
+          </div>
+
+          <!-- Sub-view 2: Academy Gallery Carousel Manager -->
+          <div id="acad-subview-gallery" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h3 style="font-size:1.15rem; color:var(--text-dark); margin:0;">Academy Gallery (Carousel Photos)</h3>
+                <span style="font-size:0.82rem; color:var(--text-muted);">Manage and edit the photos and ribbon titles displayed in the interactive carousel on the Academy page.</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button onclick="openAddAcademyGalleryModal()" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.8rem;">
+                  <i data-lucide="plus" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Add Gallery Photo
+                </button>
+                <a href="academy.html#academy-gallery" target="_blank" class="btn btn-dark" style="padding: 10px 16px; font-size: 0.8rem; display:inline-flex; align-items:center; gap:6px;">
+                  <i data-lucide="external-link" style="width:14px;"></i> View on Academy Page
+                </a>
+              </div>
+            </div>
+
+            <div class="gallery-grid" id="admin-acad-gallery-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+              <!-- Injected dynamically via admin.js -->
+            </div>
+          </div>
+
+          <!-- Sub-view 3: Homepage & Site Media Manager -->
+          <div id="acad-subview-media" style="display:none;">
+            <div style="margin-bottom:25px;">
+              <h3 style="font-size:1.15rem; color:var(--text-dark); margin:0 0 5px 0;">Legend K Academy Site Media & Homepage Image</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Directly edit and replace the Legend K Academy showcase image on the main website homepage, as well as the hero studio and practical equipment media on the academy portal.</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:25px;">
+              
+              <!-- Card 1: Homepage Showcase Image (Section 2 on Joe's Nails Bar Homepage) -->
+              <div class="gallery-card" style="height:auto; background:var(--dark-surface); border:2px solid var(--gold); padding:20px; border-radius:12px; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <span style="background:var(--gold); color:#000; font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:15px; text-transform:uppercase; letter-spacing:0.5px;">
+                    ⭐ Homepage Section 2 Image
+                  </span>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Main Website Front Page</span>
+                </div>
+                
+                <h4 style="font-size:1.1rem; color:var(--white); margin:0 0 8px 0; font-family:var(--font-serif);">Homepage Academy Feature Image</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin:0 0 15px 0; line-height:1.4;">
+                  This is the prominent showcase picture displayed in the "Legend K Beauty Academy" section directly on the main website homepage.
+                </p>
+
+                <div style="width:100%; height:240px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); margin-bottom:15px; background:#111; position:relative; display:flex; align-items:center; justify-content:center;">
+                  <img id="acad-home-preview-img" src="" alt="Homepage Academy Feature Preview" style="width:100%; height:100%; object-fit:cover; display:none;">
+                  <div id="acad-home-no-img-text" style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:20px;">
+                    <i data-lucide="image" style="width:36px; height:36px; display:block; margin:0 auto 8px auto; opacity:0.5; color:var(--gold);"></i>
+                    No custom homepage image active.<br><span style="font-size:0.75rem; color:#aaa;">Upload your photo below to display it on the website.</span>
+                  </div>
+                </div>
+
+                <form onsubmit="handleSaveAcademyHomeImage(event)" style="display:flex; flex-direction:column; gap:12px; margin-top:auto;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Upload New Homepage Academy Image:</label>
+                    <input type="file" id="acad-home-file-input" accept="image/*" class="form-input" style="padding:6px; font-size:0.8rem;" onchange="previewAcademyHomeImage(this)">
+                  </div>
+
+                  <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button type="submit" id="btn-save-acad-home" class="btn btn-gold" style="flex:2; padding:10px; font-size:0.82rem; font-weight:700;">
+                      <i data-lucide="check-circle" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Save Homepage Image
+                    </button>
+                    <button type="button" onclick="resetAcademyHomeToDefault()" class="btn btn-outline" style="flex:1; padding:10px; font-size:0.8rem; color:var(--text-muted); border-color:rgba(255,255,255,0.2);">
+                      Clear
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Card 2: 1st Image (Hero Training Studio on Academy Portal) -->
+              <div class="gallery-card" style="height:auto; background:var(--dark-surface); border:1px solid rgba(255,255,255,0.12); padding:20px; border-radius:12px; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <span style="background:rgba(255,255,255,0.1); color:var(--gold); font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:15px; text-transform:uppercase; letter-spacing:0.5px;">
+                    🎓 Academy Portal Hero
+                  </span>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Top of Academy Portal</span>
+                </div>
+                
+                <h4 style="font-size:1.1rem; color:var(--white); margin:0 0 8px 0; font-family:var(--font-serif);">Hero Training Studio Image</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin:0 0 15px 0; line-height:1.4;">
+                  This is the prominent showcase picture displayed next to the main headline and "Apply for Upcoming Intake" button on the dedicated Academy portal.
+                </p>
+
+                <div style="width:100%; height:240px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); margin-bottom:15px; background:#111; position:relative;">
+                  <img id="acad-hero-preview-img" src="/assets/legend_k_academy_interior.jpg" alt="1st Image Preview" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+
+                <form onsubmit="handleSaveAcademyHeroImage(event)" style="display:flex; flex-direction:column; gap:12px; margin-top:auto;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Upload New Portal Hero Image:</label>
+                    <input type="file" id="acad-hero-file-input" accept="image/*" class="form-input" style="padding:6px; font-size:0.8rem;" onchange="previewAcademyHeroImage(this)">
+                  </div>
+
+                  <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button type="submit" id="btn-save-acad-hero" class="btn btn-gold" style="flex:2; padding:10px; font-size:0.82rem; font-weight:700;">
+                      <i data-lucide="check-circle" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Save Hero Image
+                    </button>
+                    <button type="button" onclick="resetAcademyHeroToDefault()" class="btn btn-outline" style="flex:1; padding:10px; font-size:0.8rem; color:var(--text-muted); border-color:rgba(255,255,255,0.2);">
+                      Reset
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Card 3: Studio Equipment & Workstations Image (Academy Portal) -->
+              <div class="gallery-card" style="height:auto; background:var(--dark-surface); border:1px solid rgba(255,255,255,0.08); padding:20px; border-radius:12px; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <span style="background:rgba(255,255,255,0.1); color:var(--gold); font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:15px; text-transform:uppercase; letter-spacing:0.5px;">
+                    🧰 Studio Equipment Section
+                  </span>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Mid-Page Gear Feature</span>
+                </div>
+                
+                <h4 style="font-size:1.1rem; color:var(--white); margin:0 0 8px 0; font-family:var(--font-serif);">Studio Training Equipment Photo</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin:0 0 15px 0; line-height:1.4;">
+                  The equipment showcase image highlighting the professional nail drills, UV lamps, lashes, and studio workstation tools on the Academy portal.
+                </p>
+
+                <div style="width:100%; height:240px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); margin-bottom:15px; background:#111; position:relative;">
+                  <img id="acad-kit-preview-img" src="/assets/student_starter_kit.jpg" alt="Studio Equipment Preview" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+
+                <form onsubmit="handleSaveAcademyKitImage(event)" style="display:flex; flex-direction:column; gap:12px; margin-top:auto;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Upload New Equipment Image:</label>
+                    <input type="file" id="acad-kit-file-input" accept="image/*" class="form-input" style="padding:6px; font-size:0.8rem;" onchange="previewAcademyKitImage(this)">
+                  </div>
+
+                  <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button type="submit" id="btn-save-acad-kit" class="btn btn-gold" style="flex:2; padding:10px; font-size:0.82rem; font-weight:700;">
+                      <i data-lucide="check-circle" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Save Equipment Image
+                    </button>
+                    <button type="button" onclick="resetAcademyKitToDefault()" class="btn btn-outline" style="flex:1; padding:10px; font-size:0.8rem; color:var(--text-muted); border-color:rgba(255,255,255,0.2);">
+                      Reset
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 11: HOMEPAGE HERO IMAGE (1ST SECTION)
+             ========================================== -->
+        <section class="admin-section" id="sec-hero-banner">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:15px;">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:6px;">Homepage Hero Image (1st Section)</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+                Customize the primary showcase background image featured in the very 1st section of the Joe's Nails Bar homepage.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <a href="/#home" target="_blank" class="btn btn-dark" style="padding:10px 18px; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                <i data-lucide="external-link" style="width:14px;"></i> View Live Homepage
+              </a>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap:25px;">
+            
+            <!-- Left Card: Live Interactive Preview -->
+            <div class="gallery-card" style="height:auto; background:var(--dark-surface); border:2px solid var(--gold); padding:24px; border-radius:12px; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span style="background:var(--gold); color:#000; font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:15px; text-transform:uppercase; letter-spacing:0.5px;">
+                  👁️ Live 1st Section Simulation
+                </span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Real-time Preview</span>
+              </div>
+              
+              <h4 style="font-size:1.15rem; color:var(--white); margin:0 0 6px 0; font-family:var(--font-serif);">Current Section 1 Display</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 16px 0; line-height:1.4;">
+                This simulation accurately mirrors how the hero heading, CTA buttons, and gold styling look on top of your selected background image.
+              </p>
+
+              <!-- Hero Mockup Container -->
+              <div id="main-hero-mockup-wrap" style="width:100%; min-height:280px; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.15); margin-bottom:16px; position:relative; background-color:#1c1917; background-image:linear-gradient(rgba(255, 251, 251, 0.85), rgba(255, 251, 251, 0.92)), url('/assets/beauty_salon_hero.png'); background-size:cover; background-position:center center; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px 20px; text-align:center; transition: all 0.3s ease;">
+                <div style="position:relative; z-index:2; max-width:400px;">
+                  <span style="color:var(--gold); font-size:0.75rem; text-transform:uppercase; letter-spacing:3px; display:block; margin-bottom:8px; font-weight:600;">Luxury Nails &amp; Beauty Parlour</span>
+                  <h3 style="font-family:var(--font-serif); font-size:1.8rem; margin:0 0 10px 0; color:#2C2621; font-weight:700;">Joe's Nails Bar</h3>
+                  <p style="font-size:0.8rem; color:#6E5C53; margin:0 0 15px 0;">Nails &bull; Eyelashes &bull; Eyebrows &bull; Makeup</p>
+                  <div style="display:flex; justify-content:center; gap:8px;">
+                    <span style="background:linear-gradient(135deg, #A88238, #C59B27, #E5C158); color:#fff; font-size:0.68rem; font-weight:700; padding:6px 12px; border-radius:4px; text-transform:uppercase;">Join Loyal Club</span>
+                    <span style="background:transparent; color:#C59B27; border:1px solid #C59B27; font-size:0.68rem; font-weight:600; padding:6px 12px; border-radius:4px; text-transform:uppercase;">Book Appointment</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted); background:rgba(255,255,255,0.02); padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
+                <span>Current Active Image:</span>
+                <span id="main-hero-current-path" style="color:var(--gold); font-family:monospace; word-break:break-all;">Loading...</span>
+              </div>
+            </div>
+
+            <!-- Right Card: Upload & Customization Controls -->
+            <div class="gallery-card" style="height:auto; background:var(--dark-surface); border:1px solid rgba(255,255,255,0.1); padding:24px; border-radius:12px; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span style="background:rgba(255,255,255,0.08); color:var(--gold); font-size:0.75rem; font-weight:700; padding:4px 12px; border-radius:15px; text-transform:uppercase; letter-spacing:0.5px;">
+                  ⚙️ Image Controls
+                </span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">High-Resolution Image</span>
+              </div>
+              
+              <h4 style="font-size:1.15rem; color:var(--white); margin:0 0 6px 0; font-family:var(--font-serif);">Upload New Hero Image</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 20px 0; line-height:1.4;">
+                Select a high-resolution photo from your device or specify an image URL. It will automatically update the 1st section of the website.
+              </p>
+
+              <form onsubmit="handleSaveMainHeroImage(event)" style="display:flex; flex-direction:column; gap:16px;">
+                
+                <!-- File Upload Box -->
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" style="font-size:0.85rem; color:var(--white); margin-bottom:8px; font-weight:600;">Choose Image File from Computer:</label>
+                  <div style="position:relative;">
+                    <input type="file" id="main-hero-file-input" accept="image/*" class="form-input" style="padding:10px; font-size:0.85rem; cursor:pointer;" onchange="previewMainHeroImage(this)">
+                  </div>
+                </div>
+
+                <!-- Web URL Alternative -->
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">— OR Paste Image URL —</label>
+                  <input type="text" id="main-hero-url-input" class="form-input" placeholder="/assets/beauty_salon_hero.png or https://..." oninput="previewMainHeroUrl(this.value)">
+                </div>
+
+                <!-- Recommendation box -->
+                <div style="background:rgba(197,155,39,0.08); border-left:3px solid var(--gold); padding:12px; border-radius:4px; font-size:0.78rem; color:var(--text-muted); line-height:1.5;">
+                  <strong style="color:var(--gold);">Design Tip:</strong> For the best visual result on desktop and mobile, use a horizontal (landscape) image of at least 1920 &times; 1080 resolution.
+                </div>
+
+                <div id="main-hero-status-msg" style="display:none; font-size:0.82rem; padding:10px 14px; border-radius:6px; text-align:center;"></div>
+
+                <!-- Action Buttons -->
+                <div style="display:flex; gap:12px; margin-top:10px;">
+                  <button type="submit" id="btn-save-main-hero" class="btn btn-gold" style="flex:2; padding:12px 20px; font-size:0.85rem; font-weight:700;">
+                    <i data-lucide="check-circle" style="width:16px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Save Hero Image
+                  </button>
+                  <button type="button" onclick="resetMainHeroToDefault()" class="btn btn-outline" style="flex:1; padding:12px 16px; font-size:0.82rem; color:var(--text-muted); border-color:rgba(255,255,255,0.2);">
+                    Reset Default
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             SEO & DYNAMIC CONTENT MANAGEMENT SYSTEM (12 LOGICAL SECTIONS)
+             ====================================================================== -->
+
+        <!-- 1. SEO DASHBOARD -->
+        <section class="admin-section" id="sec-seo-dashboard">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">1. Comprehensive SEO &amp; CMS Dashboard</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Real-time server-side SEO health, indexing status, dynamic content metrics, and search engine readiness.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/sitemap.xml" target="_blank" class="btn btn-gold" style="padding:8px 16px; font-size:0.8rem;"><i data-lucide="file-code" style="width:14px; vertical-align:-2px;"></i> View Live Sitemap.xml</a>
+              <a href="/robots.txt" target="_blank" class="btn btn-dark" style="padding:8px 16px; font-size:0.8rem;"><i data-lucide="bot" style="width:14px; vertical-align:-2px;"></i> View Live Robots.txt</a>
+              <a href="/blog/" target="_blank" class="btn btn-outline" style="padding:8px 16px; font-size:0.8rem;"><i data-lucide="external-link" style="width:14px; vertical-align:-2px;"></i> Public Blog</a>
+            </div>
+          </div>
+
+          <div class="admin-stats-grid" id="seo-dashboard-stats-grid" style="margin-bottom:25px;">
+            <!-- Populated by seo-admin.js -->
+          </div>
+
+          <div class="table-wrapper" style="padding:24px; margin-bottom:25px;">
+            <h3 style="font-size:1.05rem; color:var(--gold); margin:0 0 15px 0;">Server-Side SEO Health &amp; Crawler Readiness Checklist</h3>
+            <div id="seo-health-checklist" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <!-- Quick Jump Grid for all 12 SEO Modules -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:15px;">
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-pages', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">2. Page SEO Settings &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Edit Meta Titles, Descriptions, H1s, Open Graph, Twitter Cards &amp; Indexing.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-content', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">3. Page Content Editor &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Edit existing headings, subheadings, paragraphs, CTA buttons &amp; URLs.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-blog', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">4. Blog Manager &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Create, schedule, preview &amp; publish articles with Rich Text Editor.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-dynamic-pages', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">5. Dynamic Pages Manager &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Build new SEO landing pages and add them to Navigation or Footer.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-images', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">6. Image SEO Manager &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Manage alt text and descriptions for all website images.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-schemas', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">7. Schema Markup (JSON-LD) &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Manage LocalBusiness, Organization, WebSite &amp; Service structured data.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-faqs', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">8. FAQ Manager &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Manage FAQs on Homepage, Academy, Blog &amp; Landing Pages + FAQPage Schema.</span>
+            </div>
+            <div class="table-wrapper" style="padding:18px; cursor:pointer;" onclick="switchAdminTab('seo-redirects', event)">
+              <strong style="color:var(--gold); display:block; margin-bottom:4px;">9. URL Redirect Manager &rarr;</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Configure 301 Permanent &amp; 302 Temporary redirects with loop protection.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INDIVIDUAL PAGE SEO SETTINGS -->
+        <section class="admin-section" id="sec-seo-pages">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">2. Individual Page SEO Settings</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Configure meta titles, meta descriptions, custom H1 headings, Open Graph, Twitter cards, canonical URLs, and index/follow directives for every public page.</p>
+            </div>
+            <button onclick="openSeoPageModal()" class="btn btn-gold" style="padding:10px 18px; font-size:0.8rem;">+ Add Page SEO Config</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Page Name &amp; Path</th>
+                  <th>Meta Title &amp; Custom H1</th>
+                  <th>Meta Description</th>
+                  <th>Robots Directive</th>
+                  <th>Schema Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-pages-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. PAGE CONTENT EDITOR -->
+        <section class="admin-section" id="sec-seo-content">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">3. Dynamic Page Content Editor</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Modify main page headings, section headings, subheadings, paragraphs, CTA button labels, destination URLs, and image alt text without touching HTML or Python code.</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <select id="content-editor-page-filter" class="admin-select" onchange="fetchSeoContentSections()">
+                <option value="">All Public Pages</option>
+                <option value="home">Salon Homepage (/)</option>
+                <option value="academy">Legend K Academy (/academy.html)</option>
+                <option value="blog">Blog Listing Page (/blog/)</option>
+              </select>
+            </div>
+          </div>
+          <div id="seo-content-sections-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:20px;"></div>
+        </section>
+
+        <!-- 4. BLOG MANAGEMENT SYSTEM -->
+        <section class="admin-section" id="sec-seo-blog">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">4. Blog Management System</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Create, edit, preview, schedule, and publish SEO-optimized articles with semantic Rich Text Editor, categories, featured images, and schema markup.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button onclick="openBlogCategoryModal()" class="btn btn-dark" style="padding:10px 16px; font-size:0.8rem;">Manage Categories</button>
+              <button onclick="openBlogPostModal()" class="btn btn-gold" style="padding:10px 20px; font-size:0.8rem;">+ Create New Blog Post</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Featured Image</th>
+                  <th>Title &amp; URL Slug</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Published / Scheduled</th>
+                  <th>Indexing</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-blog-posts-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. DYNAMIC PAGES MANAGER -->
+        <section class="admin-section" id="sec-seo-dynamic-pages">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">5. Dynamic Pages Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Create standalone service pages, location landing pages, about pages, and campaign pages with automatic clean URLs and optional Navigation Menu / Footer links.</p>
+            </div>
+            <button onclick="openDynamicPageModal()" class="btn btn-gold" style="padding:10px 20px; font-size:0.8rem;">+ Create New Landing Page</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Page Title &amp; Clean URL</th>
+                  <th>Theme Style</th>
+                  <th>Status</th>
+                  <th>Menu / Footer Integration</th>
+                  <th>SEO Indexing</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-dynamic-pages-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. CENTRALIZED IMAGE SEO & OPTIMIZATION MANAGER -->
+        <section class="admin-section" id="sec-seo-images">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">6. Centralized Image SEO Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Edit alt text for every hero, service, gallery, carousel, blog, and landing page image.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="seo-image-context-filter" class="admin-select" onchange="fetchManagedImages()">
+                <option value="">All Image Contexts</option>
+                <option value="hero">Hero Banners</option>
+                <option value="service">Service Images</option>
+                <option value="gallery">Salon Gallery</option>
+                <option value="carousel">Academy Carousel</option>
+                <option value="academy_course">Academy Courses</option>
+                <option value="blog_featured">Blog Featured</option>
+                <option value="blog_content">Blog Inline</option>
+                <option value="dynamic_page">Dynamic Pages</option>
+              </select>
+              <button onclick="openUploadManagedImageModal()" class="btn btn-gold" style="padding:10px 18px; font-size:0.8rem;">+ Upload SEO Image</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Title &amp; Path</th>
+                  <th>SEO Alt Text (Editable)</th>
+                  <th>Context</th>
+                  <th>Dimensions &amp; Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-images-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. SCHEMA MARKUP MANAGER -->
+        <section class="admin-section" id="sec-seo-schemas">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">7. Schema Markup Manager (JSON-LD)</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Configure global and page-level JSON-LD structured data (Organization, LocalBusiness, WebSite, WebPage, Article, BlogPosting, Service, FAQPage, BreadcrumbList).</p>
+            </div>
+            <button onclick="openSchemaModal()" class="btn btn-gold" style="padding:10px 20px; font-size:0.8rem;">+ Add JSON-LD Schema</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Schema Name</th>
+                  <th>Schema.org @type</th>
+                  <th>Target Scope</th>
+                  <th>Auto-Sync Business Info</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-schemas-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. FAQ MANAGER -->
+        <section class="admin-section" id="sec-seo-faqs">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">8. FAQ Manager &amp; FAQPage Schema Generator</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Add, reorder, edit, and delete FAQs on any core page, blog post, or dynamic landing page. Automatically generates valid FAQPage JSON-LD structured data.</p>
+            </div>
+            <button onclick="openFaqModal()" class="btn btn-gold" style="padding:10px 20px; font-size:0.8rem;">+ Add FAQ Item</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Target Page / Post</th>
+                  <th>Question</th>
+                  <th>Answer</th>
+                  <th>FAQ Schema</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-faqs-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9. URL REDIRECT MANAGER -->
+        <section class="admin-section" id="sec-seo-redirects">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">9. URL Redirect Manager (301 / 302)</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Manage permanent 301 and temporary 302 redirects with automatic circular loop detection and hit tracking.</p>
+            </div>
+            <button onclick="openRedirectModal()" class="btn btn-gold" style="padding:10px 20px; font-size:0.8rem;">+ Add URL Redirect</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Old Source Path</th>
+                  <th>New Destination URL</th>
+                  <th>Redirect Type</th>
+                  <th>Hits</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="seo-redirects-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. ROBOTS.TXT MANAGER -->
+        <section class="admin-section" id="sec-seo-robots">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">10. Robots.txt Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Edit and validate your live <code>/robots.txt</code> file. Built-in safety validation prevents accidentally blocking public pages or static assets.</p>
+            </div>
+            <a href="/robots.txt" target="_blank" class="btn btn-dark" style="padding:8px 16px; font-size:0.8rem;">Open Live /robots.txt</a>
+          </div>
+          <div class="table-wrapper" style="padding:25px; max-width:850px;">
+            <form onsubmit="handleSaveRobotsTxt(event)">
+              <div class="form-group">
+                <label class="form-label" for="robots-txt-editor">Robots.txt Directives</label>
+                <textarea id="robots-txt-editor" class="form-input" rows="12" style="font-family:monospace; font-size:0.9rem; line-height:1.5;"></textarea>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="robots-auto-sitemap" checked style="accent-color:var(--gold); transform:scale(1.2);">
+                <label for="robots-auto-sitemap" style="font-size:0.85rem; color:var(--text-dark);">Automatically ensure live <code>Sitemap: .../sitemap.xml</code> directive is included</label>
+              </div>
+              <div id="robots-validation-feedback" style="margin-bottom:15px; display:none; padding:12px; border-radius:8px; font-size:0.85rem;"></div>
+              <div style="display:flex; gap:12px;">
+                <button type="submit" class="btn btn-gold" style="padding:12px 24px;">Validate &amp; Save Robots.txt</button>
+                <button type="button" onclick="resetDefaultRobotsTxt()" class="btn btn-outline" style="padding:12px 18px;">Restore Safe Default</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 11. CENTRALIZED BUSINESS INFORMATION MANAGER -->
+        <section class="admin-section" id="sec-seo-business">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">11. Centralized Business Information Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Single source of truth for business name, description, address, phone, WhatsApp, email, opening hours, social media profiles, and logo—reused across templates and LocalBusiness structured data.</p>
+            </div>
+          </div>
+          <div class="table-wrapper" style="padding:28px; max-width:950px;">
+            <form id="seo-business-form" onsubmit="handleSaveBusinessInfo(event)">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+                <div class="form-group">
+                  <label class="form-label">Primary Business Name *</label>
+                  <input type="text" id="biz-name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Affiliated Academy / Secondary Brand</label>
+                  <input type="text" id="biz-secondary-name" class="form-input">
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">Brand Tagline</label>
+                  <input type="text" id="biz-tagline" class="form-input">
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">Business Description (Used in Footer &amp; LocalBusiness Schema)</label>
+                  <textarea id="biz-description" class="form-input" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Physical Street Address *</label>
+                  <input type="text" id="biz-address" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Landmark / Building Details</label>
+                  <input type="text" id="biz-landmark" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input type="text" id="biz-city" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country</label>
+                  <input type="text" id="biz-country" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Primary Phone Number *</label>
+                  <input type="text" id="biz-phone" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Secondary Phone Number</label>
+                  <input type="text" id="biz-phone2" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">WhatsApp Number (International format e.g. 254795005029)</label>
+                  <input type="text" id="biz-whatsapp" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Official Email Address *</label>
+                  <input type="email" id="biz-email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Official Website URL</label>
+                  <input type="url" id="biz-website" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Price Range (Schema.org priceRange)</label>
+                  <input type="text" id="biz-price-range" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Salon Opening Hours</label>
+                  <input type="text" id="biz-hours" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Academy Studio Hours</label>
+                  <input type="text" id="biz-acad-hours" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Instagram Profile URL</label>
+                  <input type="url" id="biz-instagram" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Facebook Page URL</label>
+                  <input type="url" id="biz-facebook" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">TikTok Profile URL</label>
+                  <input type="url" id="biz-tiktok" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Google Maps Directions URL</label>
+                  <input type="url" id="biz-maps-url" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Business Logo Path / URL</label>
+                  <input type="text" id="biz-logo-url" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Business Logo Alt Text</label>
+                  <input type="text" id="biz-logo-alt" class="form-input">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold" style="margin-top:15px; padding:12px 28px; font-weight:700;">Save Centralized Business Information</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 12. GLOBAL HEAD & TRACKING CODE MANAGER -->
+        <section class="admin-section" id="sec-seo-tracking">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" style="margin-bottom:4px; border:none; padding:0;">12. Global Head &amp; Tracking Code Manager</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Manage Google Search Console verification, Google Analytics 4, Google Tag Manager, and custom <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code> tracking scripts. <strong style="color:var(--gold);">Restricted to Super Administrators.</strong></p>
+            </div>
+          </div>
+          <div class="table-wrapper" style="padding:28px; max-width:900px;">
+            <form id="seo-tracking-form" onsubmit="handleSaveTrackingCodes(event)">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+                <div class="form-group">
+                  <label class="form-label">Google Search Console Verification Code or Meta Tag</label>
+                  <input type="text" id="trk-gsc" class="form-input" placeholder="e.g. google-site-verification code">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Bing Webmaster Verification Code</label>
+                  <input type="text" id="trk-bing" class="form-input" placeholder="e.g. msvalidate.01 code">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Google Analytics 4 Measurement ID</label>
+                  <input type="text" id="trk-ga4" class="form-input" placeholder="e.g. G-XXXXXXXXXX">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Google Tag Manager Container ID</label>
+                  <input type="text" id="trk-gtm" class="form-input" placeholder="e.g. GTM-XXXXXXX">
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">Custom Global <code>&lt;head&gt;</code> Section Code</label>
+                  <textarea id="trk-head-code" class="form-input" rows="5" style="font-family:monospace; font-size:0.85rem;" placeholder="<!-- Custom meta verification tags or analytics scripts injected before </head> -->"></textarea>
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">Custom Global <code>&lt;body&gt;</code> Opening Code</label>
+                  <textarea id="trk-body-open-code" class="form-input" rows="4" style="font-family:monospace; font-size:0.85rem;" placeholder="<!-- Injected immediately after opening <body> tag (e.g. GTM noscript) -->"></textarea>
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">Custom Global <code>&lt;body&gt;</code> Closing Code</label>
+                  <textarea id="trk-body-close-code" class="form-input" rows="4" style="font-family:monospace; font-size:0.85rem;" placeholder="<!-- Injected right before closing </body> tag -->"></textarea>
+                </div>
+              </div>
+              <div style="margin:12px 0 20px 0; display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="trk-enabled" checked style="accent-color:var(--gold); transform:scale(1.2);">
+                <label for="trk-enabled" style="font-size:0.88rem; font-weight:600;">Enable Global Tracking &amp; Verification Scripts across all public pages</label>
+              </div>
+              <button type="submit" class="btn btn-gold" style="padding:12px 28px; font-weight:700;">Save Global Tracking Configuration</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       ADMIN PORTAL POP-UP MODALS
+       ========================================== -->
+       
+  <!-- Modal: Add/Edit Loyal Club Member -->
+  <div class="modal-overlay" id="modal-member">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-member-title">Add Member</h3>
+        <span class="modal-close" onclick="closeModal('modal-member')">&times;</span>
+      </div>
+      <form id="modal-member-form" onsubmit="handleSaveMember(event)">
+        <input type="hidden" id="modal-member-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="member-fullname">Full Name</label>
+            <input type="text" id="member-fullname" class="form-input" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="member-phone">WhatsApp Number</label>
+            <input type="tel" id="member-phone" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="member-birthday">Birthday Date</label>
+            <input type="date" id="member-birthday" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Subscribed Services</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Nails" style="margin-right:8px; accent-color:var(--gold);"> Nails</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Eyelashes" style="margin-right:8px; accent-color:var(--gold);"> Eyelashes</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Eyebrows" style="margin-right:8px; accent-color:var(--gold);"> Eyebrows</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Facials" style="margin-right:8px; accent-color:var(--gold);"> Facials</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Makeup" style="margin-right:8px; accent-color:var(--gold);"> Makeup</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="member-services" value="Piercing" style="margin-right:8px; accent-color:var(--gold);"> Piercing</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-member')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Gallery Item -->
+  <div class="modal-overlay" id="modal-gallery">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-gallery-title">Add Design Work</h3>
+        <span class="modal-close" onclick="closeModal('modal-gallery')">&times;</span>
+      </div>
+      <form id="modal-gallery-form" onsubmit="handleSaveGallery(event)">
+        <input type="hidden" id="modal-gallery-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="gallery-service">Service Name / Title</label>
+            <input type="text" id="gallery-service" class="form-input" required placeholder="e.g. Chrome Coffin Nails">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="gallery-price">Price (KSh)</label>
+            <input type="number" id="gallery-price" class="form-input" required placeholder="e.g. 1500">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="gallery-category">Service Category</label>
+            <select id="gallery-category" class="form-input" required style="background:#222; color:#fff;">
+              <option value="Nails">Nails</option>
+              <option value="Eyelashes">Eyelashes</option>
+              <option value="Eyebrows">Eyebrows</option>
+              <option value="Facials">Facials</option>
+              <option value="Makeup">Makeup</option>
+              <option value="Lip Blush">Lip Blush</option>
+              <option value="Piercing">Piercing</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Upload Design Photo</label>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button type="button" class="btn btn-gold" onclick="document.getElementById('gallery-image-file').click()" style="width:100%; text-align:center; padding:12px 20px;">
+                <i data-lucide="upload" style="width:16px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Browse & Upload Image File
+              </button>
+              <input type="file" id="gallery-image-file" accept="image/*" style="display:none;" onchange="handleGalleryFileSelected(this)">
+              
+              <div style="text-align:center; font-size:0.75rem; color:var(--text-muted);">— OR paste image web URL below —</div>
+              <input type="text" id="gallery-image-url" class="form-input" placeholder="https://example.com/photo.jpg" oninput="updateGalleryPreviewFromUrl(this.value)">
+              
+              <div id="gallery-image-preview-container" style="margin-top:10px; text-align:center; display:none; background:rgba(255,255,255,0.02); padding:15px; border-radius:8px; border:1px solid rgba(212,175,55,0.3);">
+                <span style="font-size:0.75rem; color:var(--gold); display:block; margin-bottom:8px; font-weight:600;">Image Preview:</span>
+                <img id="gallery-image-preview" src="" alt="Preview" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid var(--gold); object-fit:contain;">
+                <div style="margin-top:10px; display:flex; justify-content:center; gap:10px;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('gallery-image-file').click()">
+                    <i data-lucide="refresh-cw" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Choose Different Picture
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" style="border-color:#dc3545; color:#dc3545;" onclick="removeGalleryImagePreview()">
+                    <i data-lucide="trash-2" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="gallery-description">Brief Description</label>
+            <textarea id="gallery-description" class="form-input" rows="3" placeholder="Brief detailing of the work." style="resize:none;"></textarea>
+          </div>
+
+          <div style="margin-top:20px;">
+            <button type="submit" class="btn btn-gold" style="width:100%; padding:14px; font-weight:700; font-size:0.9rem;">
+              <i data-lucide="check-circle" style="width:18px; display:inline-block; vertical-align:-3px; margin-right:6px;"></i> Save Photo & Details
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-gallery')">Cancel</button>
+          <button type="submit" class="btn btn-gold" style="font-weight:700;">Publish Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Premium Service -->
+  <div class="modal-overlay" id="modal-service">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-service-title">Edit Premium Service & Photo</h3>
+        <span class="modal-close" onclick="closeModal('modal-service')">&times;</span>
+      </div>
+      <form id="modal-service-form" onsubmit="handleSaveService(event)">
+        <input type="hidden" id="modal-service-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="service-title">Service Title</label>
+            <input type="text" id="service-title" class="form-input" required placeholder="e.g. Gel X Extensions & Nails">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="service-category">Category</label>
+            <select id="service-category" class="form-input" required style="background:#222; color:#fff;">
+              <option value="Nails">Nails</option>
+              <option value="Eyelashes">Eyelashes</option>
+              <option value="Eyebrows">Eyebrows</option>
+              <option value="Facials">Facials</option>
+              <option value="Makeup">Makeup</option>
+              <option value="Piercing">Piercing</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Service Feature Picture</label>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button type="button" class="btn btn-gold" onclick="document.getElementById('service-image-file').click()" style="width:100%; text-align:center; padding:12px 20px;">
+                <i data-lucide="upload" style="width:16px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Browse & Upload Image File
+              </button>
+              <input type="file" id="service-image-file" accept="image/*" style="display:none;" onchange="handleServiceFileSelected(this)">
+              
+              <div style="text-align:center; font-size:0.75rem; color:var(--text-muted);">— OR paste image web URL below —</div>
+              <input type="text" id="service-image-url" class="form-input" placeholder="https://example.com/photo.jpg" oninput="updateServicePreviewFromUrl(this.value)">
+              
+              <div id="service-image-preview-container" style="margin-top:10px; text-align:center; display:none; background:rgba(255,255,255,0.02); padding:15px; border-radius:8px; border:1px solid rgba(212,175,55,0.3);">
+                <span style="font-size:0.75rem; color:var(--gold); display:block; margin-bottom:8px; font-weight:600;">Image Preview:</span>
+                <img id="service-image-preview" src="" alt="Preview" style="max-height:160px; max-width:100%; border-radius:6px; border:1px solid var(--gold); object-fit:contain;">
+                <div style="margin-top:10px; display:flex; justify-content:center; gap:10px;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('service-image-file').click()">
+                    <i data-lucide="refresh-cw" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Choose Different Picture
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" style="border-color:#dc3545; color:#dc3545;" onclick="removeServiceImagePreview()">
+                    <i data-lucide="trash-2" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="service-description">Description</label>
+            <textarea id="service-description" class="form-input" rows="3" placeholder="Brief explanation of service..." style="resize:none;"></textarea>
+          </div>
+
+          <div style="margin-top:20px;">
+            <button type="submit" class="btn btn-gold" style="width:100%; padding:14px; font-weight:700; font-size:0.9rem;">
+              <i data-lucide="check-circle" style="width:18px; display:inline-block; vertical-align:-3px; margin-right:6px;"></i> Save Service & Photo Changes
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-service')">Cancel</button>
+          <button type="submit" class="btn btn-gold" style="font-weight:700;">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Offer -->
+  <div class="modal-overlay" id="modal-offer">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-offer-title">Add Offer</h3>
+        <span class="modal-close" onclick="closeModal('modal-offer')">&times;</span>
+      </div>
+      <form id="modal-offer-form" onsubmit="handleSaveOffer(event)">
+        <input type="hidden" id="modal-offer-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="offer-title">Offer Campaign Title</label>
+            <input type="text" id="offer-title" class="form-input" required placeholder="e.g. Free Lash Refill">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="offer-percent">Discount Percentage (%)</label>
+            <input type="number" id="offer-percent" class="form-input" required placeholder="e.g. 20" min="0" max="100">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="offer-expiry">Expiry Date</label>
+            <input type="date" id="offer-expiry" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="offer-desc">Offer Description</label>
+            <textarea id="offer-desc" class="form-input" rows="3" placeholder="Campaign explanation details..." style="resize:none;"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background: rgba(255,255,255,0.02); padding: 10px; border-radius:6px;">
+            <span style="font-size:0.85rem; font-weight:600;">Activate Campaign Immediately</span>
+            <input type="checkbox" id="offer-active" style="transform:scale(1.3); accent-color:var(--gold); cursor:pointer;">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-offer')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Publish Offer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Log Visit manually -->
+  <div class="modal-overlay" id="modal-log-visit">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Record Client Visit</h3>
+        <span class="modal-close" onclick="closeModal('modal-log-visit')">&times;</span>
+      </div>
+      <form id="modal-log-visit-form" onsubmit="handleSaveLogVisit(event)">
+        <input type="hidden" id="log-visit-member-id">
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Record a new visit for <strong id="log-visit-member-name" style="color:var(--text-dark);">Client Name</strong>. Select the services received today.</p>
+          <div class="form-group">
+            <label class="form-label">Services Selected</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Nails" style="margin-right:8px; accent-color:var(--gold);"> Nails</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Eyelashes" style="margin-right:8px; accent-color:var(--gold);"> Eyelashes</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Eyebrows" style="margin-right:8px; accent-color:var(--gold);"> Eyebrows</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Facials" style="margin-right:8px; accent-color:var(--gold);"> Facials</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Makeup" style="margin-right:8px; accent-color:var(--gold);"> Makeup</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" name="log-visit-services" value="Piercing" style="margin-right:8px; accent-color:var(--gold);"> Piercing</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-log-visit')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Log Visit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete Window -->
+  <div class="modal-overlay" id="modal-confirm-delete">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirm Delete</h3>
+        <span class="modal-close" onclick="closeModal('modal-confirm-delete')">&times;</span>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 30px 20px;">
+        <i data-lucide="alert-triangle" style="width: 48px; height: 48px; color: #dc3545; margin-bottom: 15px; display: inline-block;"></i>
+        <h4 style="font-size: 1.1rem; color: var(--text-dark); margin-bottom: 10px;" id="confirm-delete-title">Are you sure?</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;" id="confirm-delete-message">This item will be permanently deleted from the database and website.</p>
+      </div>
+      <div class="modal-footer" style="justify-content: center; gap: 15px;">
+        <button type="button" class="btn btn-dark" onclick="closeModal('modal-confirm-delete')">Cancel</button>
+        <button type="button" class="btn btn-gold" id="confirm-delete-btn" style="background: #dc3545; border-color: #dc3545; color: #fff;">Yes, Delete Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Academy Course -->
+  <div class="modal-overlay" id="modal-academy-course">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-acad-course-title">Add Academy Course</h3>
+        <span class="modal-close" onclick="closeModal('modal-academy-course')">&times;</span>
+      </div>
+      <form id="modal-acad-course-form" onsubmit="handleSaveAcademyCourse(event)">
+        <input type="hidden" id="modal-acad-course-id">
+        <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-name">Course Title</label>
+              <input type="text" id="modal-acad-course-name" class="form-input" required placeholder="e.g. Master Nail Technology Course">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-category">Course Category</label>
+              <input type="text" id="modal-acad-course-category" class="form-input" required placeholder="e.g. Specialized Masterclass">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-fee">Tuition Fee (KSh)</label>
+              <input type="number" id="modal-acad-course-fee" class="form-input" required placeholder="e.g. 25000" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-ribbon">Ribbon / Highlight Badge (Optional)</label>
+              <input type="text" id="modal-acad-course-ribbon" class="form-input" placeholder="e.g. Most Popular">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-duration">Duration</label>
+              <input type="text" id="modal-acad-course-duration" class="form-input" required placeholder="e.g. 6 Weeks (or 3-Wk Intensive)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-course-class-size">Batch Size</label>
+              <input type="text" id="modal-acad-course-class-size" class="form-input" placeholder="e.g. Max 8 Students/Batch">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-course-overview">Course Overview Summary</label>
+            <textarea id="modal-acad-course-overview" class="form-input" rows="3" placeholder="Overview of what students will learn..." style="resize:none;"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-course-modules">Curriculum Modules (Enter each point on a new line)</label>
+            <textarea id="modal-acad-course-modules" class="form-input" rows="4" placeholder="Module 1: Russian Dry Manicure&#10;Module 2: Acrylic Sculpting&#10;Module 3: Gel X Soft Gel System..." style="resize:vertical;"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-course-kit">Studio Equipment &amp; Training Inclusions</label>
+            <input type="text" id="modal-acad-course-kit" class="form-input" placeholder="e.g. All Studio Training Equipment, UV Lamps, Drills & Products Provided in Class">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-course-file">Course Photo / Illustration</label>
+            <input type="file" id="modal-acad-course-file" class="form-input" accept="image/*" onchange="previewAcademyImage(this, 'modal-acad-course-preview')">
+            <div id="modal-acad-course-preview" style="margin-top:10px; display:none;">
+              <img src="" alt="Course Preview" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color);">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-academy-course')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Walk-In Student Application -->
+  <div class="modal-overlay" id="modal-academy-student">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-acad-student-title">Register Walk-In Student</h3>
+        <span class="modal-close" onclick="closeModal('modal-academy-student')">&times;</span>
+      </div>
+      <form id="modal-acad-student-form" onsubmit="handleSaveAcademyStudent(event)">
+        <input type="hidden" id="modal-acad-student-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-name">Student Full Name *</label>
+            <input type="text" id="modal-acad-student-name" class="form-input" required placeholder="e.g. Grace Wanjiku">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-phone">Phone / WhatsApp Number *</label>
+            <input type="tel" id="modal-acad-student-phone" class="form-input" required placeholder="e.g. 0795xxxxxx">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-course">Selected Course / Program *</label>
+            <select id="modal-acad-student-course" class="form-input" required>
+              <option value="">-- Select Program --</option>
+              <option value="Master Nail Technology Course">Master Nail Technology Course (KSh 15,000 / mo)</option>
+              <option value="Professional Lash Artistry">Professional Lash Artistry Course (KSh 15,000 / mo)</option>
+              <option value="Ombré Microshading Artistry">Eyebrow Mapping & Ombré Microshading (KSh 30,000 / mo)</option>
+              <option value="Lip Blush PMU Artistry">Lip Blush PMU Artistry (KSh 50,000 / mo)</option>
+              <option value="Glam Makeup Artistry">Glam Makeup Artistry & Skin Glow (KSh 30,000 / mo)</option>
+              <option value="Executive Beauty Diploma">Executive Beauty Specialist Diploma (KSh 85,000)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-batch">Preferred Learning Batch</label>
+            <select id="modal-acad-student-batch" class="form-input">
+              <option value="Morning Batch">Morning Batch (Mon - Thu, 9:00 AM - 12:30 PM)</option>
+              <option value="Afternoon Batch">Afternoon Batch (Mon - Thu, 1:30 PM - 5:00 PM)</option>
+              <option value="Weekend Intensive">Weekend Intensive (Sat & Sun, 10:00 AM - 4:00 PM)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-level">Experience Level</label>
+            <select id="modal-acad-student-level" class="form-input">
+              <option value="Complete Beginner">Complete Beginner (No prior experience)</option>
+              <option value="Basic Experience">Basic Experience (Self-taught / Hobbyist)</option>
+              <option value="Practicing Technician">Practicing Technician (Upskilling)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-student-status">Application Status</label>
+            <select id="modal-acad-student-status" class="form-input">
+              <option value="Pending">Pending Review</option>
+              <option value="Contacted">Contacted / In Discussion</option>
+              <option value="Admitted">Admitted / Deposit Paid</option>
+              <option value="Enrolled">Enrolled & Attending</option>
+              <option value="Completed">Completed & Certified</option>
+              <option value="Declined">Declined / Postponed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-academy-student')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Student Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Academy Gallery Photo -->
+  <div class="modal-overlay" id="modal-academy-gallery">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-acad-gallery-title">Add Academy Gallery Photo</h3>
+        <span class="modal-close" onclick="closeModal('modal-academy-gallery')">&times;</span>
+      </div>
+      <form id="modal-acad-gallery-form" onsubmit="handleSaveAcademyGallery(event)">
+        <input type="hidden" id="modal-acad-gallery-id">
+        <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+          
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-gallery-title-input">Photo Title / Ribbon Description *</label>
+            <input type="text" id="modal-acad-gallery-title-input" class="form-input" required placeholder="e.g. Master Nail Sculpting & Gel X">
+            <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:4px;">Displayed in the frosted ribbon banner across the bottom of the photo.</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-gallery-category-select">Filter Category *</label>
+              <select id="modal-acad-gallery-category-select" class="form-input" required onchange="handleAcadCategoryChange(this.value)">
+                <option value="nails">Nails (Nail Artistry)</option>
+                <option value="lashes">Lashes (Lash Artistry)</option>
+                <option value="pmu">PMU & Brows (Microshading / Lips)</option>
+                <option value="makeup">Makeup (Glam Artistry)</option>
+                <option value="campus">Campus Life (Workshops & Setup)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-acad-gallery-category-label">Ribbon Badge Label</label>
+              <input type="text" id="modal-acad-gallery-category-label" class="form-input" placeholder="e.g. Nail Technology">
+              <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:4px;">Appears on the top-right ribbon badge.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Photo Upload or Web URL *</label>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button type="button" class="btn btn-gold" onclick="document.getElementById('modal-acad-gallery-file').click()" style="width:100%; text-align:center; padding:10px 18px; font-size:0.85rem;">
+                <i data-lucide="upload" style="width:15px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Browse & Upload Image
+              </button>
+              <input type="file" id="modal-acad-gallery-file" accept="image/*" style="display:none;" onchange="handleAcademyGalleryFileSelected(this)">
+              
+              <div style="text-align:center; font-size:0.75rem; color:var(--text-muted);">— OR paste image path / URL —</div>
+              <input type="text" id="modal-acad-gallery-url" class="form-input" placeholder="e.g. /assets/academy_students_practical.jpg" oninput="updateAcademyGalleryPreviewFromUrl(this.value)">
+              
+              <div id="modal-acad-gallery-preview" style="margin-top:10px; display:none; text-align:center; background:rgba(255,255,255,0.02); padding:15px; border-radius:8px; border:1px solid rgba(212,175,55,0.3);">
+                <span style="font-size:0.75rem; color:var(--gold); display:block; margin-bottom:8px; font-weight:600;">Image Preview:</span>
+                <img src="" alt="Preview" style="max-height:180px; max-width:100%; border-radius:8px; border:1px solid var(--gold); object-fit:contain;">
+                <div style="margin-top:10px; display:flex; justify-content:center; gap:10px;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('modal-acad-gallery-file').click()">
+                    <i data-lucide="refresh-cw" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Choose Different Picture
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" style="border-color:#dc3545; color:#dc3545;" onclick="removeAcademyGalleryPreview()">
+                    <i data-lucide="trash-2" style="width:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i> Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-acad-gallery-desc">Optional Details / Lightbox Note</label>
+            <textarea id="modal-acad-gallery-desc" class="form-input" rows="3" placeholder="Additional details shown when clicking the photo in lightbox..." style="resize:none;"></textarea>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-academy-gallery')">Cancel</button>
+          <button type="submit" class="btn btn-gold" style="font-weight:700;">Save Gallery Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SEO & DYNAMIC CMS POP-UP MODALS
+       ====================================================================== -->
+
+  <!-- Modal: Edit / Create Individual Page SEO Settings -->
+  <div class="modal-overlay" id="modal-seo-page">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-page-title">Edit Page SEO Configuration</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-page')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveSeoPage(event)">
+        <input type="hidden" id="seo-page-id">
+        <div class="modal-body" style="max-height:76vh; overflow-y:auto;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Page Name *</label>
+              <input type="text" id="seo-page-name" class="form-input" required placeholder="e.g. Salon Homepage">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Page URL Path *</label>
+              <input type="text" id="seo-page-path" class="form-input" required placeholder="e.g. / or /academy.html">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">SEO Meta Title (<code>&lt;title&gt;</code>) *</label>
+              <input type="text" id="seo-page-meta-title" class="form-input" required placeholder="Recommended 50-60 characters">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Meta Description *</label>
+              <textarea id="seo-page-meta-desc" class="form-input" rows="2" required placeholder="Recommended 150-160 characters"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Custom H1 Heading</label>
+              <input type="text" id="seo-page-h1" class="form-input" placeholder="Primary H1 displayed on the page">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Canonical URL (Leave blank for automatic self-canonical)</label>
+              <input type="text" id="seo-page-canonical" class="form-input" placeholder="https://joesnailsparlour.co.ke/...">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Meta Keywords (comma-separated)</label>
+              <input type="text" id="seo-page-keywords" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Open Graph Title (og:title)</label>
+              <input type="text" id="seo-page-og-title" class="form-input" placeholder="Defaults to Meta Title">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Twitter Card Type</label>
+              <select id="seo-page-twitter-card" class="form-input">
+                <option value="summary_large_image">summary_large_image (Large Photo Card)</option>
+                <option value="summary">summary (Compact Card)</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Open Graph Description (og:description)</label>
+              <textarea id="seo-page-og-desc" class="form-input" rows="2" placeholder="Defaults to Meta Description"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Open Graph / Social Sharing Image URL</label>
+              <input type="text" id="seo-page-og-image" class="form-input" placeholder="/assets/beauty_salon_hero.png">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Open Graph Image Alt Text</label>
+              <input type="text" id="seo-page-og-image-alt" class="form-input" placeholder="Descriptive alt text for social preview image">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Twitter/X Title (Optional Override)</label>
+              <input type="text" id="seo-page-tw-title" class="form-input" placeholder="Defaults to OG Title">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Twitter/X Image URL (Optional Override)</label>
+              <input type="text" id="seo-page-tw-image" class="form-input" placeholder="Defaults to OG Image">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Schema Type</label>
+              <select id="seo-page-schema-type" class="form-input">
+                <option value="BeautySalon">BeautySalon / LocalBusiness</option>
+                <option value="EducationalOrganization">EducationalOrganization (Academy)</option>
+                <option value="Organization">Organization</option>
+                <option value="WebSite">WebSite</option>
+                <option value="WebPage">WebPage</option>
+                <option value="CollectionPage">CollectionPage (Blog)</option>
+                <option value="Service">Service</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:20px; padding-top:24px;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
+                <input type="checkbox" id="seo-page-index" checked style="accent-color:var(--gold); transform:scale(1.2);">
+                <strong>Index Page</strong> (<code>index</code>)
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
+                <input type="checkbox" id="seo-page-follow" checked style="accent-color:var(--gold); transform:scale(1.2);">
+                <strong>Follow Links</strong> (<code>follow</code>)
+              </label>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Optional Custom JSON-LD Structured Data Override</label>
+              <textarea id="seo-page-custom-schema" class="form-input" rows="4" style="font-family:monospace; font-size:0.82rem;" placeholder='{"@context": "https://schema.org", "@type": "WebPage", ...}'></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-page')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Page SEO Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Page Content Section -->
+  <div class="modal-overlay" id="modal-seo-content">
+    <div class="modal-card" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-content-title">Edit Website Section Content</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-content')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveContentSection(event)">
+        <input type="hidden" id="content-sec-id">
+        <div class="modal-body" style="max-height:76vh; overflow-y:auto;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Section Label</label>
+              <input type="text" id="content-sec-label" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Subtitle / Pill Badge</label>
+              <input type="text" id="content-sec-subtitle" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Main Section Heading (H1 / H2)</label>
+              <input type="text" id="content-sec-heading" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subheading (H3)</label>
+              <input type="text" id="content-sec-subheading" class="form-input">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Main Paragraph / Descriptive Content</label>
+              <textarea id="content-sec-body" class="form-input" rows="4"></textarea>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Secondary Highlight Text / Tagline</label>
+              <input type="text" id="content-sec-secondary" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Button Label (CTA 1)</label>
+              <input type="text" id="content-sec-cta1-label" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Button Destination URL</label>
+              <input type="text" id="content-sec-cta1-url" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Secondary Button Label (CTA 2)</label>
+              <input type="text" id="content-sec-cta2-label" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Secondary Button Destination URL</label>
+              <input type="text" id="content-sec-cta2-url" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Third Button Label (CTA 3)</label>
+              <input type="text" id="content-sec-cta3-label" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Third Button Destination URL</label>
+              <input type="text" id="content-sec-cta3-url" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Image URL</label>
+              <input type="text" id="content-sec-img-url" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Image Alt Text</label>
+              <input type="text" id="content-sec-img-alt" class="form-input">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
+                <input type="checkbox" id="content-sec-visible" checked style="accent-color:var(--gold); transform:scale(1.2);">
+                <strong>Show this section on the public page</strong>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-content')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Section Content</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Blog Post (with Rich Text Editor) -->
+  <div class="modal-overlay" id="modal-blog-post">
+    <div class="modal-card" style="max-width:920px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-blog-post-title">Create Blog Article</h3>
+        <span class="modal-close" onclick="closeModal('modal-blog-post')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveBlogPost(event)">
+        <input type="hidden" id="blog-post-id">
+        <div class="modal-body" style="max-height:78vh; overflow-y:auto;">
+          <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Article Title *</label>
+              <input type="text" id="blog-post-title" class="form-input" required placeholder="e.g. The Ultimate Guide to Gel X Nail Extensions" oninput="autoSlugifyBlogTitle(this.value)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL Slug *</label>
+              <input type="text" id="blog-post-slug" class="form-input" required placeholder="e.g. ultimate-guide-gel-x-nails">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select id="blog-post-status" class="form-input">
+                <option value="published">Published (Live)</option>
+                <option value="draft">Draft (Unpublished)</option>
+                <option value="scheduled">Scheduled (Future Date)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select id="blog-post-category" class="form-input"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Author Name</label>
+              <input type="text" id="blog-post-author" class="form-input" value="Joe's Nails Bar Editorial Team">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Publication / Schedule Date</label>
+              <input type="datetime-local" id="blog-post-date" class="form-input">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Featured Image Upload</label>
+              <input type="file" id="blog-post-img-file" accept="image/*" class="form-input" style="padding:6px;" onchange="handleBlogFeaturedFile(this)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Or Featured Image URL</label>
+              <input type="text" id="blog-post-img-url" class="form-input" placeholder="/uploads/...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Featured Image Alt Text *</label>
+              <input type="text" id="blog-post-img-alt" class="form-input" required placeholder="Descriptive image alt text">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Short Excerpt (Displayed on /blog/ cards)</label>
+            <textarea id="blog-post-excerpt" class="form-input" rows="2" placeholder="Concise 1-2 sentence summary of the article..."></textarea>
+          </div>
+
+          <!-- Semantic Rich Text Editor (Requirement 3.3) -->
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label class="form-label" style="margin:0;">Main Article Content (Semantic Rich Text Editor) *</label>
+              <button type="button" class="btn btn-outline" style="padding:3px 10px; font-size:0.74rem;" onclick="toggleRichEditorSource('blog-rte')">Toggle HTML Source &lt;/&gt;</button>
+            </div>
+            <div style="background:#1a1718; border:1px solid rgba(255,255,255,0.14); border-radius:8px; overflow:hidden;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px; padding:8px 10px; background:#252022; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'formatBlock', 'H2')">H2</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'formatBlock', 'H3')">H3</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'formatBlock', 'P')">¶ P</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem; font-weight:700;" onclick="rteExec('blog-rte', 'bold')">B</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem; font-style:italic;" onclick="rteExec('blog-rte', 'italic')">I</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'insertUnorderedList')">• List</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'insertOrderedList')">1. List</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('blog-rte', 'formatBlock', 'BLOCKQUOTE')">“ Quote</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertLink('blog-rte')">🔗 Link</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertImageWithAlt('blog-rte')">🖼️ Image + Alt</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertTable('blog-rte')">⊞ Table</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertEmbed('blog-rte')">▶ Embed Media</button>
+              </div>
+              <div id="blog-rte-visual" contenteditable="true" style="min-height:240px; max-height:340px; overflow-y:auto; padding:16px; color:#fff; font-size:0.95rem; line-height:1.7; outline:none;"></div>
+              <textarea id="blog-rte-source" class="form-input" rows="10" style="display:none; border:none; border-radius:0; font-family:monospace; font-size:0.85rem;"></textarea>
+            </div>
+          </div>
+
+          <!-- SEO Metadata Accordion inside Blog Post Modal -->
+          <div style="background:rgba(197,155,39,0.06); border:1px solid rgba(197,155,39,0.25); border-radius:8px; padding:14px; margin-top:10px;">
+            <strong style="color:var(--gold); font-size:0.85rem; display:block; margin-bottom:10px;">Article SEO Metadata &amp; Structured Data</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">SEO Meta Title</label>
+                <input type="text" id="blog-post-meta-title" class="form-input" placeholder="Defaults to Article Title | Joe's Nails Bar Blog">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Custom H1 Heading</label>
+                <input type="text" id="blog-post-h1" class="form-input" placeholder="Defaults to Article Title">
+              </div>
+              <div class="form-group" style="grid-column:1/-1; margin:0;">
+                <label class="form-label">SEO Meta Description</label>
+                <textarea id="blog-post-meta-desc" class="form-input" rows="2" placeholder="Defaults to Article Excerpt"></textarea>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Canonical URL</label>
+                <input type="text" id="blog-post-canonical" class="form-input" placeholder="Auto-generated if blank">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Article Schema Type</label>
+                <select id="blog-post-schema-type" class="form-input">
+                  <option value="BlogPosting">BlogPosting</option>
+                  <option value="Article">Article</option>
+                  <option value="NewsArticle">NewsArticle</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1; margin:0;">
+                <label class="form-label">Optional Custom JSON-LD Schema</label>
+                <textarea id="blog-post-custom-schema" class="form-input" rows="2" style="font-family:monospace; font-size:0.8rem;"></textarea>
+              </div>
+              <div style="grid-column:1/-1; display:flex; gap:20px;">
+                <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="blog-post-index" checked style="accent-color:var(--gold);"> Index Article (<code>index</code>)</label>
+                <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="blog-post-follow" checked style="accent-color:var(--gold);"> Follow Links (<code>follow</code>)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-blog-post')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Blog Article</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Blog Categories Manager -->
+  <div class="modal-overlay" id="modal-blog-categories">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Manage Blog Categories</h3>
+        <span class="modal-close" onclick="closeModal('modal-blog-categories')">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleCreateBlogCategory(event)" style="display:flex; gap:10px; margin-bottom:20px;">
+          <input type="text" id="new-blog-cat-name" class="form-input" placeholder="New Category Name (e.g. Bridal Makeup)" required>
+          <button type="submit" class="btn btn-gold" style="white-space:nowrap;">+ Add Category</button>
+        </form>
+        <div id="blog-categories-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Dynamic Landing Page -->
+  <div class="modal-overlay" id="modal-dynamic-page">
+    <div class="modal-card" style="max-width:920px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-dynamic-page-title">Create Dynamic Landing Page</h3>
+        <span class="modal-close" onclick="closeModal('modal-dynamic-page')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveDynamicPage(event)">
+        <input type="hidden" id="dyn-page-id">
+        <div class="modal-body" style="max-height:78vh; overflow-y:auto;">
+          <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Page Title *</label>
+              <input type="text" id="dyn-page-title" class="form-input" required placeholder="e.g. Bridal Makeup & Lashes in Nairobi" oninput="autoSlugifyDynPage(this.value)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Clean URL Slug * (Accessible at /slug/)</label>
+              <input type="text" id="dyn-page-slug" class="form-input" required placeholder="e.g. bridal-makeup-nairobi">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Publication Status</label>
+              <select id="dyn-page-status" class="form-input">
+                <option value="published">Published (Live)</option>
+                <option value="draft">Draft (Unpublished)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Visual Theme Style</label>
+              <select id="dyn-page-style" class="form-input">
+                <option value="salon">Joe's Nails Bar Luxury Salon</option>
+                <option value="academy">Legend K Beauty Academy</option>
+                <option value="landing">High-Conversion SEO Landing Page</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Schema.org Type</label>
+              <select id="dyn-page-schema-type" class="form-input">
+                <option value="Service">Service</option>
+                <option value="WebPage">WebPage</option>
+                <option value="LocalBusiness">LocalBusiness / Location</option>
+                <option value="AboutPage">AboutPage</option>
+                <option value="Course">Course</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Menu & Footer Integration Controls (Requirement 4.2) -->
+          <div style="background:rgba(197,155,39,0.08); border:1px solid rgba(197,155,39,0.3); border-radius:8px; padding:14px; margin-bottom:14px;">
+            <strong style="color:var(--gold); font-size:0.84rem; display:block; margin-bottom:10px;">Navigation Menu &amp; Footer Integration</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; align-items:center;">
+              <label style="font-size:0.84rem; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="dyn-page-show-nav" style="accent-color:var(--gold); transform:scale(1.2);">
+                <strong>Add to Main Nav Menu</strong>
+              </label>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:0.75rem;">Nav Label &amp; Order</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="dyn-page-nav-label" class="form-input" placeholder="Menu Label" style="padding:6px 10px;">
+                  <input type="number" id="dyn-page-nav-order" class="form-input" value="20" style="width:70px; padding:6px;" title="Menu Display Order">
+                </div>
+              </div>
+              <label style="font-size:0.84rem; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="dyn-page-show-footer" style="accent-color:var(--gold); transform:scale(1.2);">
+                <strong>Add to Footer Links</strong>
+              </label>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:0.75rem;">Footer Label &amp; Order</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="dyn-page-footer-label" class="form-input" placeholder="Footer Label" style="padding:6px 10px;">
+                  <input type="number" id="dyn-page-footer-order" class="form-input" value="20" style="width:70px; padding:6px;" title="Footer Display Order">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">H1 Heading</label>
+              <input type="text" id="dyn-page-h1" class="form-input" placeholder="Main H1 heading on page">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hero Subtitle / Badge</label>
+              <input type="text" id="dyn-page-subtitle" class="form-input" placeholder="e.g. Joari Building • Lumumba Drive • Roysambu">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Upload Featured Image</label>
+              <input type="file" id="dyn-page-img-file" accept="image/*" class="form-input" style="padding:6px;" onchange="handleDynPageFile(this)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Or Image URL</label>
+              <input type="text" id="dyn-page-img-url" class="form-input" placeholder="/uploads/...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Image Alt Text *</label>
+              <input type="text" id="dyn-page-img-alt" class="form-input" required placeholder="Descriptive image alt text">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Page Excerpt / Lead Paragraph</label>
+            <textarea id="dyn-page-excerpt" class="form-input" rows="2"></textarea>
+          </div>
+
+          <!-- Rich Text Editor for Dynamic Page -->
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label class="form-label" style="margin:0;">Main Page Content (Rich Text Editor) *</label>
+              <button type="button" class="btn btn-outline" style="padding:3px 10px; font-size:0.74rem;" onclick="toggleRichEditorSource('dyn-rte')">Toggle HTML Source &lt;/&gt;</button>
+            </div>
+            <div style="background:#1a1718; border:1px solid rgba(255,255,255,0.14); border-radius:8px; overflow:hidden;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px; padding:8px 10px; background:#252022; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('dyn-rte', 'formatBlock', 'H2')">H2</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('dyn-rte', 'formatBlock', 'H3')">H3</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('dyn-rte', 'formatBlock', 'P')">¶ P</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem; font-weight:700;" onclick="rteExec('dyn-rte', 'bold')">B</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem; font-style:italic;" onclick="rteExec('dyn-rte', 'italic')">I</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('dyn-rte', 'insertUnorderedList')">• List</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteExec('dyn-rte', 'insertOrderedList')">1. List</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertLink('dyn-rte')">🔗 Link</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertImageWithAlt('dyn-rte')">🖼️ Image + Alt</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:0.75rem;" onclick="rteInsertTable('dyn-rte')">⊞ Table</button>
+              </div>
+              <div id="dyn-rte-visual" contenteditable="true" style="min-height:200px; max-height:300px; overflow-y:auto; padding:16px; color:#fff; font-size:0.95rem; line-height:1.7; outline:none;"></div>
+              <textarea id="dyn-rte-source" class="form-input" rows="8" style="display:none; border:none; border-radius:0; font-family:monospace; font-size:0.85rem;"></textarea>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">SEO Meta Title</label>
+              <input type="text" id="dyn-page-meta-title" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Canonical URL</label>
+              <input type="text" id="dyn-page-canonical" class="form-input">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">SEO Meta Description</label>
+              <textarea id="dyn-page-meta-desc" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary CTA Button Text</label>
+              <input type="text" id="dyn-page-cta1-label" class="form-input" value="Book Appointment">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary CTA Button URL</label>
+              <input type="text" id="dyn-page-cta1-url" class="form-input" value="/#booking-section">
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Optional Custom JSON-LD Schema</label>
+              <textarea id="dyn-page-custom-schema" class="form-input" rows="2" style="font-family:monospace; font-size:0.8rem;"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-dynamic-page')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Dynamic Page</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Upload / Edit Managed SEO Image -->
+  <div class="modal-overlay" id="modal-seo-image">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-image-title">Upload &amp; Optimize SEO Image</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-image')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveManagedImage(event)">
+        <input type="hidden" id="seo-img-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Image Title *</label>
+            <input type="text" id="seo-img-title" class="form-input" required placeholder="e.g. Chrome Gel X Nail Extensions">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Meaningful SEO Alt Text * (Never leave blank or use filenames)</label>
+            <input type="text" id="seo-img-alt" class="form-input" required placeholder="e.g. Chrome Gel X Nail Extensions sculpted at Joe's Nails Bar Roysambu">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usage Context</label>
+            <select id="seo-img-context" class="form-input">
+              <option value="hero">Hero Banner</option>
+              <option value="service">Salon Service</option>
+              <option value="gallery">Salon Gallery</option>
+              <option value="carousel">Academy Carousel</option>
+              <option value="academy_course">Academy Course</option>
+              <option value="blog_featured">Blog Featured</option>
+              <option value="dynamic_page">Dynamic Landing Page</option>
+              <option value="site_asset">General Website Asset</option>
+            </select>
+          </div>
+          <div class="form-group" id="seo-img-upload-group">
+            <label class="form-label">Choose Image File</label>
+            <input type="file" id="seo-img-file" accept="image/*" class="form-input" onchange="handleManagedImageFile(this)">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-image')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save &amp; Optimize Image</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit JSON-LD Schema Markup -->
+  <div class="modal-overlay" id="modal-seo-schema">
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-schema-title">Configure JSON-LD Schema Markup</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-schema')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveSchemaConfig(event)">
+        <input type="hidden" id="seo-schema-id">
+        <div class="modal-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Configuration Name *</label>
+              <input type="text" id="seo-schema-name" class="form-input" required placeholder="e.g. Main BeautySalon Schema">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Schema.org Type (Click to load template)</label>
+              <select id="seo-schema-type" class="form-input" onchange="loadSchemaTemplate(this.value)">
+                <option value="LocalBusiness">LocalBusiness / BeautySalon</option>
+                <option value="Organization">Organization</option>
+                <option value="EducationalOrganization">EducationalOrganization (Academy)</option>
+                <option value="WebSite">WebSite</option>
+                <option value="WebPage">WebPage</option>
+                <option value="Service">Service</option>
+                <option value="Article">Article</option>
+                <option value="BlogPosting">BlogPosting</option>
+                <option value="FAQPage">FAQPage</option>
+                <option value="BreadcrumbList">BreadcrumbList</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Scope</label>
+              <select id="seo-schema-scope" class="form-input">
+                <option value="global">Global (All Public Pages)</option>
+                <option value="home">Homepage (/)</option>
+                <option value="academy">Academy Portal (/academy.html)</option>
+                <option value="blog">Blog Pages (/blog/)</option>
+                <option value="specific_path">Specific URL Path</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Specific URL Path (If Specific Path selected)</label>
+              <input type="text" id="seo-schema-path" class="form-input" placeholder="/gel-x-nails-lashes-roysambu/">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">JSON-LD Structured Data *</label>
+            <textarea id="seo-schema-json" class="form-input" rows="11" required style="font-family:monospace; font-size:0.84rem;"></textarea>
+          </div>
+          <div style="display:flex; gap:20px;">
+            <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="seo-schema-autosync" checked style="accent-color:var(--gold);"> Auto-sync with Centralized Business Information</label>
+            <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="seo-schema-active" checked style="accent-color:var(--gold);"> Active</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-schema')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Validate &amp; Save Schema</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit FAQ Item -->
+  <div class="modal-overlay" id="modal-seo-faq">
+    <div class="modal-card" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-faq-title">Add FAQ Item</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-faq')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveFaq(event)">
+        <input type="hidden" id="seo-faq-id">
+        <div class="modal-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Target Location Type</label>
+              <select id="seo-faq-target-type" class="form-input" onchange="handleFaqTargetTypeChange(this.value)">
+                <option value="page">Core Public Page (Home / Academy / Blog)</option>
+                <option value="blog_post">Individual Blog Post</option>
+                <option value="dynamic_page">Dynamic Landing Page</option>
+              </select>
+            </div>
+            <div class="form-group" id="seo-faq-page-group">
+              <label class="form-label">Select Core Page</label>
+              <select id="seo-faq-page-id" class="form-input">
+                <option value="home">Salon Homepage (/)</option>
+                <option value="academy">Legend K Academy (/academy.html)</option>
+                <option value="blog">Blog Listing Page (/blog/)</option>
+              </select>
+            </div>
+            <div class="form-group" id="seo-faq-blog-group" style="display:none;">
+              <label class="form-label">Select Blog Post</label>
+              <select id="seo-faq-blog-id" class="form-input"></select>
+            </div>
+            <div class="form-group" id="seo-faq-dynpage-group" style="display:none;">
+              <label class="form-label">Select Dynamic Page</label>
+              <select id="seo-faq-dynpage-id" class="form-input"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Question *</label>
+            <input type="text" id="seo-faq-question" class="form-input" required placeholder="e.g. How long do Gel X nail extensions last?">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Answer *</label>
+            <textarea id="seo-faq-answer" class="form-input" rows="4" required placeholder="Detailed, helpful answer..."></textarea>
+          </div>
+          <div style="display:flex; gap:20px; align-items:center;">
+            <div class="form-group" style="margin:0; width:120px;">
+              <label class="form-label">Display Order</label>
+              <input type="number" id="seo-faq-order" class="form-input" value="1">
+            </div>
+            <label style="font-size:0.85rem; cursor:pointer; padding-top:18px;"><input type="checkbox" id="seo-faq-schema" checked style="accent-color:var(--gold);"> Include in FAQPage JSON-LD</label>
+            <label style="font-size:0.85rem; cursor:pointer; padding-top:18px;"><input type="checkbox" id="seo-faq-active" checked style="accent-color:var(--gold);"> Active</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-faq')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save FAQ Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit URL Redirect -->
+  <div class="modal-overlay" id="modal-seo-redirect">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seo-redirect-title">Add URL Redirect Rule</h3>
+        <span class="modal-close" onclick="closeModal('modal-seo-redirect')">&times;</span>
+      </div>
+      <form onsubmit="handleSaveRedirect(event)">
+        <input type="hidden" id="seo-redirect-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Old Source URL Path * (Relative path starting with /)</label>
+            <input type="text" id="seo-redirect-old" class="form-input" required placeholder="e.g. /old-nails-menu">
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Destination URL *</label>
+            <input type="text" id="seo-redirect-new" class="form-input" required placeholder="e.g. /gel-x-nails-lashes-roysambu/ or /#pricelist">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Redirect HTTP Status</label>
+              <select id="seo-redirect-type" class="form-input">
+                <option value="301">301 Permanent Redirect (SEO Recommended)</option>
+                <option value="302">302 Temporary Redirect</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes (Optional)</label>
+              <input type="text" id="seo-redirect-notes" class="form-input" placeholder="e.g. Legacy URL migration">
+            </div>
+          </div>
+          <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="seo-redirect-active" checked style="accent-color:var(--gold);"> Active Redirect</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-dark" onclick="closeModal('modal-seo-redirect')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Validate &amp; Save Redirect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- High-Performance AJAX Client & Gold Loading Engine -->
+  <script src="js/ajax-client.js"></script>
+  <script src="js/admin.js?v=17"></script>
+  <script src="js/seo-admin.js?v=17"></script>
+</body>
+</html>

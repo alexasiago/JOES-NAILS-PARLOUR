@@ -1,0 +1,26 @@
+{
+  "name": "joe-nails-parlour",
+  "version": "3.0.0",
+  "description": "Joe's Nails Bar & Legend K Beauty Academy - Pure Vanilla HTML, CSS and JS with Native Zero-Framework Node.js Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "django": "python manage.py runserver 0.0.0.0:3000",
+    "django:dev": "python manage.py runserver 0.0.0.0:8000",
+    "run": "python run.py",
+    "node": "node server.js"
+  },
+  "keywords": [
+    "vanilla-js",
+    "html",
+    "css",
+    "pure-javascript",
+    "zero-framework",
+    "salon",
+    "academy",
+    "beauty"
+  ],
+  "author": "Antigravity",
+  "license": "ISC"
+}

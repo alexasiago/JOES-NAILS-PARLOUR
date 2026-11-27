@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include "parlour/seo_head_partial.html" %}
+  
+  <!-- Style Links -->
+  <link rel="preload" as="image" href="{{ hero_image_url|default:'/assets/beauty_salon_hero.png' }}" fetchpriority="high">
+  <link rel="stylesheet" href="/css/style.css?v=18">
+  <link rel="stylesheet" href="/css/spinner.css?v=18">
+  <link rel="stylesheet" href="/css/responsive.css?v=18">
+  <style>
+    .menu-item-price {
+      color: #C59B27 !important;
+    }
+    .home-faq-accordion {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .home-faq-item {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .home-faq-item.active {
+      border-color: var(--gold);
+      box-shadow: 0 6px 20px rgba(197, 155, 39, 0.12);
+    }
+    .home-faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 18px 22px;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .home-faq-answer {
+      padding: 0 22px 18px 22px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .home-faq-item.active .home-faq-answer {
+      display: block;
+    }
+  </style>
+  
+  <!-- PWA Manifest & Mobile Styling -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C59B27">
+  <!-- Force blank transparent favicon so browser tab displays no logo -->
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <script>
+    (function() {
+      var link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+      link.type = 'image/png';
+      link.rel = 'shortcut icon';
+      link.href = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+      document.getElementsByTagName('head')[0].appendChild(link);
+    })();
+  </script>
+  <!-- CDN Scripts for Confetti, Icons, and Animations -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+{% include "parlour/body_open_tracking_partial.html" %}
+
+  <!-- ==========================================
+       SECTION 1: NAVIGATION BAR
+       ========================================== -->
+  <header class="header" id="header">
+    <div class="nav-container">
+      <a href="#home" class="logo">
+        <span class="logo-text">{{ business_info.business_name|default:"JOE'S NAILS PARLOUR"|upper }}</span>
+      </a>
+      
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#academy">Academy</a></li>
+          <li><a href="#loyal-club">Loyal Club</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricelist">Pricelist</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#offers">Offers</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          {% for dpage in nav_dynamic_pages %}
+          <li><a href="{{ dpage.get_absolute_url }}">{{ dpage.get_nav_text }}</a></li>
+          {% endfor %}
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      
+      <div class="nav-cta">
+        <!-- Call and WhatsApp Direct Buttons -->
+        <a href="tel:{{ business_info.secondary_phone|default:'0743226071' }}" class="social-btn" title="Call Us" style="background: rgba(197,155,39,0.1); border-color: var(--gold); color: var(--gold);">
+          <i data-lucide="phone"></i>
+        </a>
+        <a href="https://wa.me/{{ business_info.whatsapp_number|default:'254743226071' }}" class="social-btn" title="WhatsApp Chat" style="background: rgba(37,211,102,0.1); border-color: #25D366; color: #25D366;">
+          <i data-lucide="message-circle"></i>
+        </a>
+        <a href="#loyal-club" class="btn btn-gold" style="padding: 6px 14px; font-size: 0.72rem;">Loyal Club</a>
+        <div class="hamburger" id="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       SECTION 2: HERO SECTION
+       ========================================== -->
+  <section class="hero" id="home" style="background-image: linear-gradient(rgba(255, 251, 251, 0.85), rgba(255, 251, 251, 0.92)), url('{{ hero_image_url|default:'/assets/beauty_salon_hero.png' }}'); background-size: cover; background-position: center;" aria-label="{{ hero_image_alt|default:"Joe's Nails Bar Luxury Beauty Salon Hero Banner" }}">
+    <!-- Server-rendered visually hidden img for image SEO crawlers -->
+    <img src="{{ hero_image_url|default:'/assets/beauty_salon_hero.png' }}" alt="{{ hero_image_alt|default:"Joe's Nails Bar Luxury Beauty Salon Hero Banner" }}" style="display:none;" width="1920" height="1080">
+    <div class="hero-content">
+      <h1 class="hero-title">{{ seo_meta.h1|default:sections.hero.heading|default:"Joe's Nails Parlour" }}</h1>
+      <p class="hero-services-list">{{ sections.hero.subheading|default:"Nails • Eyelashes • Eyebrows • Makeup" }}</p>
+      {% if sections.hero.body_text %}
+      <p style="color:var(--text-muted); max-width:640px; margin:0 auto 18px auto; font-size:0.95rem;">{{ sections.hero.body_text }}</p>
+      {% endif %}
+      
+      <div class="hero-actions">
+        <a href="{{ sections.hero.cta_primary_url|default:'#loyal-club' }}" class="btn btn-gold">{{ sections.hero.cta_primary_label|default:"Join Loyal Club" }}</a>
+        {% if sections.hero.cta_secondary_url and sections.hero.cta_secondary_url != '#booking-section' %}
+        <a href="{{ sections.hero.cta_secondary_url }}" class="btn btn-outline">{{ sections.hero.cta_secondary_label|default:"Book Appointment" }}</a>
+        {% else %}
+        <button onclick="openBookingModal()" class="btn btn-outline">{{ sections.hero.cta_secondary_label|default:"Book Appointment" }}</button>
+        {% endif %}
+        <a href="{{ sections.hero.cta_tertiary_url|default:business_info.google_maps_url|default:"https://maps.google.com/?q=Joari+Building+Lumumba+Drive+Roysambu" }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark">{{ sections.hero.cta_tertiary_label|default:"Get Directions" }}</a>
+      </div>
+      
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">1,000+</span>
+          <span class="stat-label">Happy Clients</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">6+</span>
+          <span class="stat-label">Premium Services</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">5-Star</span>
+          <span class="stat-label">Experience</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION 2: LEGEND K BEAUTY ACADEMY
+       ========================================== -->
+  {% if not sections.academy_promo or sections.academy_promo.is_visible %}
+  <section class="academy-section" id="academy" style="background:var(--white); border-top:1px solid var(--border-color);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.academy_promo.subtitle|default:"Enroll Today • Certified Beauty & Tech School" }}</span>
+      <h2 class="section-title">{{ sections.academy_promo.heading|default:"Legend K Beauty Academy" }}</h2>
+    </div>
+    
+    <div class="academy-grid" id="academy-grid-container">
+      <div class="academy-image" id="home-academy-img-container" {% if not academy_home_image %}style="display:none;"{% endif %}>
+        <img id="home-academy-img" src="{{ academy_home_image|default:'/uploads/upload-1791448416438-714.jpg' }}" alt="{{ academy_home_image_alt|default:'Legend K Beauty Academy Practical Training Studio' }}" loading="lazy" onerror="this.src='/assets/legend_k_academy_interior.jpg'">
+      </div>
+
+      <div class="academy-content">
+        <span class="academy-badge">{{ sections.academy_promo.secondary_text|default:"Affiliated with Joe's Nails Bar" }}</span>
+        <h3>{{ sections.academy_promo.subheading|default:"Master Professional Beauty & Tech" }}</h3>
+        <p>{{ sections.academy_promo.body_text|default:"Learn specialized beauty and nails entrepreneurship directly from industry leading experts at Legend K Beauty Academy. Our accredited courses combine in-depth practical hands-on studio training with live model sessions and beauty business monetization coaching." }}</p>
+        
+        <ul class="academy-courses">
+          <li class="academy-course-item"><i data-lucide="award"></i> <span class="course-title">Nail Technology Masterclass (Gel X, Acrylics, Polygel, 3D Art &amp; Pedicures)</span></li>
+          <li class="academy-course-item"><i data-lucide="award"></i> <span class="course-title">Professional Lash Artistry (Classic, Hybrid, Russian Volume, Mega Volume)</span></li>
+          <li class="academy-course-item"><i data-lucide="award"></i> <span class="course-title">Eyebrows Mapping &amp; Ombré Microshading (Machine &amp; Manual Technique)</span></li>
+          <li class="academy-course-item"><i data-lucide="award"></i> <span class="course-title">Lip Blush PMU Artistry (Dark Lip Neutralization &amp; Pixel Shading)</span></li>
+          <li class="academy-course-item"><i data-lucide="award"></i> <span class="course-title">Glam Makeup Artistry &amp; Facial Skin Therapies</span></li>
+        </ul>
+        
+        <div class="academy-actions">
+          <a href="{{ sections.academy_promo.cta_primary_url|default:'academy.html' }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold academy-action-btn">
+            <i data-lucide="external-link"></i> {{ sections.academy_promo.cta_primary_label|default:"Visit Legend K Academy Portal" }}
+          </a>
+          <button onclick="openEnrollmentModal()" class="btn btn-outline academy-action-btn">{{ sections.academy_promo.cta_secondary_label|default:"Register & Enroll" }}</button>
+          <a href="{{ sections.academy_promo.cta_tertiary_url|default:'https://wa.me/254795005029?text=Hi%20Legend%20K%20Beauty%20Academy,%20I%20am%20interested%20in%20enrolling%20for%20your%20courses.' }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark academy-action-btn"><i data-lucide="message-square"></i> {{ sections.academy_promo.cta_tertiary_label|default:"WhatsApp Academy" }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 3: LOYAL CLUB (FORMERLY GOLD CLUB)
+       ========================================== -->
+  {% if not sections.loyal_club or sections.loyal_club.is_visible %}
+  <section class="loyal-club-section" id="loyal-club">
+    <div class="loyal-club-grid">
+      <div class="loyal-club-info">
+        <span class="section-subtitle">{{ sections.loyal_club.subtitle|default:"VIP Loyalty Rewards" }}</span>
+        <h3>{{ sections.loyal_club.heading|default:"Join the Loyal Club" }}</h3>
+        <p>{{ sections.loyal_club.body_text|default:"Register as a VIP guest at Joe's Nails Bar and earn rewards automatically. Log your phone number at check-in on every visit to unlock a premium 5% discount code on your 5th visit!" }}</p>
+        <p style="color: var(--gold); font-weight: 700; margin-top: 15px;"><i data-lucide="info" style="display:inline-block; width:18px; height:18px; vertical-align:middle; margin-right:6px;"></i> {{ sections.loyal_club.secondary_text|default:"Remember to check in every time you visit!" }}</p>
+        
+        <ul class="vip-benefits">
+          <li><i data-lucide="gift"></i> <span>5% Discount automatically on every 5th visit</span></li>
+          <li><i data-lucide="sparkles"></i> <span>Early Birthday campaigns and customized offers</span></li>
+          <li><i data-lucide="bell"></i> <span>Instant WhatsApp notifications and check-in history tracking</span></li>
+          <li><i data-lucide="shield-check"></i> <span>Exclusive access to new nail styles and discounts</span></li>
+        </ul>
+      </div>
+      
+      <div class="loyal-club-card">
+        <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 10px; text-align: center; color: var(--text-dark);">{{ sections.loyal_club.subheading|default:"Client Check-in / Registration" }}</h4>
+        <div style="background: rgba(197, 155, 39, 0.05); border: 1px solid rgba(197, 155, 39, 0.2); border-radius: 8px; padding: 10px; margin-bottom: 20px; text-align: center; font-size: 0.85rem; color: var(--text-dark); font-weight: 500;">
+          📢 <strong style="color: var(--gold);">Reminder:</strong> Please remember to sign in / check in every time you visit our salon!
+        </div>
+        <form id="loyal-club-form" onsubmit="handleLoyaltySubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="full-name">Full Name</label>
+            <input type="text" id="full-name" class="form-input" placeholder="Your legal name" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="phone-number">WhatsApp Number</label>
+            <input type="tel" id="phone-number" class="form-input" placeholder="e.g. 0722xxxxxx" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="birthday">Birthday Date (Optional)</label>
+            <input type="date" id="birthday" class="form-input">
+            <small style="color:var(--text-muted); font-size:0.75rem; display:block; margin-top:4px;">We will send you a birthday discount code on your special week!</small>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Services Selected Today</label>
+            <div class="select-tag-box" id="select-tag-box" onclick="toggleDropdown(event)">
+              <span id="tag-placeholder" class="tag-placeholder">Select beauty services...</span>
+            </div>
+            
+            <div class="dropdown-options" id="dropdown-options">
+              <div class="dropdown-option" data-value="Nails" onclick="selectServiceOption('Nails')">Nails <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+              <div class="dropdown-option" data-value="Eyelashes" onclick="selectServiceOption('Eyelashes')">Eyelashes <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+              <div class="dropdown-option" data-value="Eyebrows" onclick="selectServiceOption('Eyebrows')">Eyebrows <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+              <div class="dropdown-option" data-value="Makeup" onclick="selectServiceOption('Makeup')">Makeup <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+              <div class="dropdown-option" data-value="Facials" onclick="selectServiceOption('Facials')">Facials <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+              <div class="dropdown-option" data-value="Piercing" onclick="selectServiceOption('Piercing')">Piercing <i data-lucide="check" class="check-icon" style="display:none; width:16px;"></i></div>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-gold" style="width: 100%; padding: 14px; font-weight: 700; text-transform: uppercase;">{{ sections.loyal_club.cta_primary_label|default:"Submit Client Log" }}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 4: SERVICES (SERVER-SIDE RENDERED)
+       ========================================== -->
+  {% if not sections.services or sections.services.is_visible %}
+  <section class="services-section" id="services" style="background:var(--white);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.services.subtitle|default:"Premium Menu" }}</span>
+      <h2 class="section-title">{{ sections.services.heading|default:"Beauty Services" }}</h2>
+      {% if sections.services.body_text %}
+      <p style="color:var(--text-muted); max-width:650px; margin:10px auto 0 auto; font-size:0.95rem;">{{ sections.services.body_text }}</p>
+      {% endif %}
+    </div>
+    <div class="services-grid" id="services-grid">
+      {% for srv in services_list %}
+      <div class="service-card">
+        <div class="service-image-wrapper">
+          <img src="{{ srv.image|default:'/assets/makeup_service_card.jpg' }}" alt="{{ srv.altText|default:srv.title }}" loading="lazy">
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">{{ srv.title }}</h3>
+          <p class="service-card-desc">{{ srv.description }}</p>
+          <a href="{{ sections.services.cta_primary_url|default:'#pricelist' }}" class="btn btn-outline service-card-btn">{{ sections.services.cta_primary_label|default:"View Rates" }}</a>
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted)">No services listed.</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 5: PRICELIST (OFFICIAL MENU)
+       ========================================== -->
+  {% if not sections.pricelist or sections.pricelist.is_visible %}
+  <section class="pricelist-section" id="pricelist" style="background:var(--dark-bg); border-top: 1px solid var(--border-color)">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.pricelist.subtitle|default:"Official Rate Card • Joe's Nails Bar" }}</span>
+      <h2 class="section-title">{{ sections.pricelist.heading|default:"PRICE LIST" }}</h2>
+    </div>
+    
+    <div class="rates-grid">
+      <!-- Column 1: Nails & Lashes Menu -->
+      <div class="rates-column">
+        <!-- Nails Card -->
+        <div class="menu-card">
+          <div class="menu-header">
+            <h3 class="menu-title">
+              <i data-lucide="sparkles" style="color:var(--gold); width:22px; height:22px; display:inline-block; vertical-align:middle; margin-right:8px;"></i>NAILS
+            </h3>
+            <div class="menu-icon">
+              <i data-lucide="sparkles"></i>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item"><span class="menu-item-name">Plain gel</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 500</span></div>
+            <div class="menu-item"><span class="menu-item-name">Tips and gel</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,500</span></div>
+            <div class="menu-item"><span class="menu-item-name">Builder gel</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Builder extensions</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Gel-x</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Gumgel</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Gumgel extensions</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,500</span></div>
+            <div class="menu-item"><span class="menu-item-name">Pedicure+gel</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,000</span></div>
+          </div>
+        </div>
+
+        <!-- Lashes Card -->
+        <div class="menu-card">
+          <div class="menu-header">
+            <h3 class="menu-title">
+              <i data-lucide="eye" style="color:var(--gold); width:22px; height:22px; display:inline-block; vertical-align:middle; margin-right:8px;"></i>LASHES
+            </h3>
+            <div class="menu-icon">
+              <i data-lucide="eye"></i>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item"><span class="menu-item-name">Cluster lashes</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Individual lashes from</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,500</span></div>
+            <div class="menu-item"><span class="menu-item-name">Volume lashes</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,000</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 2: Makeup, Brows & Semi-Permanent Menus -->
+      <div class="rates-column">
+        <!-- Makeup Card -->
+        <div class="menu-card">
+          <div class="menu-header">
+            <h3 class="menu-title">
+              <i data-lucide="palette" style="color:var(--gold); width:22px; height:22px; display:inline-block; vertical-align:middle; margin-right:8px;"></i>MAKEUP
+            </h3>
+            <div class="menu-icon">
+              <i data-lucide="palette"></i>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item"><span class="menu-item-name">Full Make up</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 2,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Touch up makeup</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 1,000</span></div>
+          </div>
+        </div>
+
+        <!-- Brows Card -->
+        <div class="menu-card">
+          <div class="menu-header">
+            <h3 class="menu-title">
+              <i data-lucide="feather" style="color:var(--gold); width:22px; height:22px; display:inline-block; vertical-align:middle; margin-right:8px;"></i>BROWS
+            </h3>
+            <div class="menu-icon">
+              <i data-lucide="feather"></i>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item"><span class="menu-item-name">Eyebrow shaping</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 150</span></div>
+            <div class="menu-item"><span class="menu-item-name">Eyebrow tinting</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 350</span></div>
+          </div>
+        </div>
+
+        <!-- Semi-Permanent Card -->
+        <div class="menu-card">
+          <div class="menu-header">
+            <h3 class="menu-title">
+              <i data-lucide="heart" style="color:var(--gold); width:22px; height:22px; display:inline-block; vertical-align:middle; margin-right:8px;"></i>SEMI-PERMANENT
+            </h3>
+            <div class="menu-icon">
+              <i data-lucide="heart"></i>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item"><span class="menu-item-name">Microshading</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 4,000</span></div>
+            <div class="menu-item"><span class="menu-item-name">Lip blush</span><span class="menu-item-dots"></span><span class="menu-item-price">KSh 15,000</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Price List Flyer Banner -->
+    <div class="flyer-footer-banner">
+      <div class="flyer-tagline">
+        &ldquo;{{ sections.pricelist.subheading|default:business_info.tagline|default:"Beauty is our passion, Perfection is our promise." }}&rdquo; <span style="color:#B5485D; font-size:1.3rem;">&hearts;</span>
+      </div>
+      <div class="flyer-details-bar">
+        <div class="flyer-detail-chip">
+          <i data-lucide="phone-call"></i>
+          <a href="tel:{{ business_info.secondary_phone|default:'0743226071' }}" style="color:inherit; font-weight:700;">{{ business_info.secondary_phone|default:"0743 226 071" }}</a>
+        </div>
+        <div class="flyer-detail-chip">
+          <i data-lucide="map-pin"></i>
+          <span>{{ sections.pricelist.body_text|default:business_info.street_landmark|default:"Roysambu, Lumumba Drive • Joari Building" }}</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:10px;">
+        <button onclick="openBookingModal()" class="btn btn-gold" style="padding: 10px 22px; font-size: 0.85rem; display:inline-flex; align-items:center; gap:8px;">
+          <i data-lucide="calendar" style="width:16px;"></i> {{ sections.pricelist.cta_primary_label|default:"Book Appointment" }}
+        </button>
+        <a href="{{ sections.pricelist.cta_secondary_url|default:"https://wa.me/254743226071?text=Hi%20Joe's%20Nails%20Bar,%20I%20would%20like%20to%20inquire%20and%20book%20a%20service%20from%20your%20price%20list." }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="border-color:#25D366; color:#25D366; padding: 10px 22px; font-size: 0.85rem; display:inline-flex; align-items:center; gap:8px;">
+          <i data-lucide="message-circle" style="width:16px;"></i> {{ sections.pricelist.cta_secondary_label|default:"Chat on WhatsApp" }}
+        </a>
+        <button onclick="openLightbox('assets/official_price_list.jpg', 'Joe\'s Nails Bar - Price List Flyer', 'Official Salon Rates • Beauty is our passion, Perfection is our promise', 'KSh 150 - 15,000')" class="btn btn-dark" style="padding: 10px 20px; font-size: 0.85rem; display:inline-flex; align-items:center; gap:8px;">
+          <i data-lucide="image" style="width:16px;"></i> {{ sections.pricelist.cta_tertiary_label|default:"View Rate Card Flyer" }}
+        </button>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 6: GALLERY (SERVER-SIDE RENDERED)
+       ========================================== -->
+  {% if not sections.gallery or sections.gallery.is_visible %}
+  <section class="gallery-section" id="gallery" style="background:var(--white);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.gallery.subtitle|default:"Visual Spotlight" }}</span>
+      <h2 class="section-title">{{ sections.gallery.heading|default:"Client Gallery" }}</h2>
+      {% if sections.gallery.body_text %}
+      <p style="color:var(--text-muted); max-width:650px; margin:10px auto 0 auto; font-size:0.95rem;">{{ sections.gallery.body_text }}</p>
+      {% endif %}
+    </div>
+    
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:40px;" id="gallery-filters">
+      <button class="btn filter-btn active" onclick="filterGallery('All')" style="padding: 8px 20px; font-size: 0.75rem;">All</button>
+      <button class="btn filter-btn" onclick="filterGallery('Nails')" style="padding: 8px 20px; font-size: 0.75rem;">Nails</button>
+      <button class="btn filter-btn" onclick="filterGallery('Eyelashes')" style="padding: 8px 20px; font-size: 0.75rem;">Lashes</button>
+      <button class="btn filter-btn" onclick="filterGallery('Eyebrows')" style="padding: 8px 20px; font-size: 0.75rem;">Eyebrows</button>
+      <button class="btn filter-btn" onclick="filterGallery('Makeup')" style="padding: 8px 20px; font-size: 0.75rem;">Makeup</button>
+      <button class="btn filter-btn" onclick="filterGallery('Lip Blush')" style="padding: 8px 20px; font-size: 0.75rem;">Lip Blush</button>
+    </div>
+
+    <div class="services-grid" id="gallery-grid">
+      {% for gal in gallery_list|slice:":4" %}
+      <div class="gallery-card" onclick="openLightbox({id:'{{ gal.id }}', service:'{{ gal.service|escapejs }}', price:{{ gal.price|default:0 }}, description:'{{ gal.description|escapejs }}', category:'{{ gal.category|escapejs }}', image:'{{ gal.image|escapejs }}'})">
+        <img src="{{ gal.image }}" alt="{{ gal.altText|default:gal.service }}" loading="lazy">
+        <div class="gallery-overlay">
+          <span class="overlay-category">{{ gal.category }}</span>
+          <h3 class="overlay-title">{{ gal.service }}</h3>
+          <span class="overlay-price">KSh {{ gal.price }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    
+    <div style="text-align:center; margin-top:40px; display:block;" id="gallery-see-more-container">
+      <button class="btn btn-outline" id="gallery-see-more-btn" onclick="toggleGalleryExpand()">{{ sections.gallery.cta_primary_label|default:"See More" }}</button>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 7: OFFERS
+       ========================================== -->
+  {% if not sections.offers or sections.offers.is_visible %}
+  <section class="offers-section" id="offers" style="background:var(--dark-bg); border-top:1px solid var(--border-color);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.offers.subtitle|default:"Limited Campaigns" }}</span>
+      <h2 class="section-title">{{ sections.offers.heading|default:"Exclusive Deals" }}</h2>
+    </div>
+    <div id="offers-container" style="display:flex; flex-direction:column; gap:30px; max-width: 900px; margin: 0 auto;">
+      {% for offer in active_offers %}
+      <div class="offer-banner" style="background:var(--white); border:1px solid var(--border-color); border-radius:12px; padding:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; box-shadow:0 10px 30px rgba(110,92,96,0.03);">
+        <div class="offer-banner-content" style="text-align:left; max-width:60%;">
+          <span class="offer-badge" style="background:rgba(197,155,39,0.1); color:var(--gold); padding:4px 8px; border-radius:4px; font-size:0.75rem; font-weight:700; display:inline-block; margin-bottom:10px;">{{ offer.discountPercent }}% OFF Campaign</span>
+          <h3 class="offer-title" style="font-family:var(--font-serif); font-size:1.8rem; color:var(--text-dark); margin-bottom:8px;">{{ offer.title }}</h3>
+          <p class="offer-desc" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;">{{ offer.description }}</p>
+          <button onclick="openBookingModal()" class="btn btn-gold" style="padding: 10px 22px; font-size: 0.75rem;">{{ sections.offers.cta_primary_label|default:"Claim Coupon & Book" }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 8: LATEST BEAUTY JOURNAL / BLOG PREVIEW
+       ========================================== -->
+  {% if latest_posts %}
+  <section class="services-section" id="latest-blog" style="background:var(--white); border-top:1px solid var(--border-color);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">Expert Guides &amp; Beauty Insights</span>
+      <h2 class="section-title">From Our Beauty Journal</h2>
+    </div>
+    <div class="services-grid" style="max-width:1200px; margin:0 auto;">
+      {% for post in latest_posts %}
+      <article class="service-card" style="display:flex; flex-direction:column;">
+        <div class="service-image-wrapper">
+          <a href="{{ post.get_absolute_url }}">
+            <img src="{{ post.featured_image|default:'/assets/beauty_salon_hero.png' }}" alt="{{ post.featured_image_alt|default:post.title }}" loading="lazy">
+          </a>
+        </div>
+        <div class="service-card-content" style="display:flex; flex-direction:column; flex:1;">
+          {% if post.category %}
+          <span style="font-size:0.72rem; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">{{ post.category.name }}</span>
+          {% endif %}
+          <h3 class="service-card-title" style="font-size:1.15rem;">
+            <a href="{{ post.get_absolute_url }}" style="color:inherit; text-decoration:none;">{{ post.title }}</a>
+          </h3>
+          <p class="service-card-desc" style="flex:1;">{{ post.excerpt|truncatewords:24 }}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span style="font-size:0.75rem; color:var(--text-muted);">{{ post.published_at|date:"M d, Y" }}</span>
+            <a href="{{ post.get_absolute_url }}" class="btn btn-outline service-card-btn" style="margin:0;">Read Article</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div style="text-align:center; margin-top:35px;">
+      <a href="/blog/" class="btn btn-gold" style="padding:12px 28px;">Explore All Beauty Articles</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 9: DEDICATED BOOKING PORTAL
+       ========================================== -->
+  {% if not sections.booking or sections.booking.is_visible %}
+  <section class="booking-section" id="booking-section">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.booking.subtitle|default:"Reserve a Session" }}</span>
+      <h2 class="section-title">{{ sections.booking.heading|default:"Book Appointment" }}</h2>
+    </div>
+    
+    <div class="booking-grid">
+      <div class="booking-info">
+        <h3>{{ sections.booking.subheading|default:"Experience Pure Service" }}</h3>
+        <p>{{ sections.booking.body_text|default:"Select your preferred date and time slot. Our team opens at 8:00 AM and hosts 2-hour premium sessions to ensure you get undivided attention and a relaxed luxury experience at our Joari Building, Lumumba Drive salon." }}</p>
+        
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div style="display:flex; gap:15px; align-items:center;">
+            <div style="width:45px; height:45px; border-radius:50%; background:rgba(197,155,39,0.1); display:flex; align-items:center; justify-content:center; color:var(--gold);"><i data-lucide="clock" style="width:20px; height:20px;"></i></div>
+            <div style="text-align:left;">
+              <h4 style="margin-bottom:2px;">Flexible 2-Hour Sessions</h4>
+              <p style="color:var(--text-muted); font-size:0.8rem; margin:0;">8:00 AM - 10:00 PM. Sessions spaced for absolute comfort.</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:15px; align-items:center;">
+            <div style="width:45px; height:45px; border-radius:50%; background:rgba(197,155,39,0.1); display:flex; align-items:center; justify-content:center; color:var(--gold);"><i data-lucide="shield-check" style="width:20px; height:20px;"></i></div>
+            <div style="text-align:left;">
+              <h4 style="margin-bottom:2px;">Instant Confirmation</h4>
+              <p style="color:var(--text-muted); font-size:0.8rem; margin:0;">Reflects instantly on our Admin Dashboard. We'll WhatsApp you.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="booking-card-form">
+        <form id="inline-booking-form" onsubmit="handleInlineBooking(event)">
+          <div class="form-group">
+            <label class="form-label" for="inline-book-name">Full Name</label>
+            <input type="text" id="inline-book-name" class="form-input" placeholder="Your full name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inline-book-phone">WhatsApp Number</label>
+            <input type="tel" id="inline-book-phone" class="form-input" placeholder="e.g. 0722xxxxxx" required>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div class="form-group">
+              <label class="form-label" for="inline-book-date">Preferred Date</label>
+              <input type="date" id="inline-book-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inline-book-slot">Available Slots</label>
+              <select id="inline-book-slot" class="form-input" required>
+                <option value="" disabled selected>Select session...</option>
+                <option value="08:00 AM - 10:00 AM">08:00 AM - 10:00 AM</option>
+                <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+                <option value="12:00 PM - 02:00 PM">12:00 PM - 02:00 PM</option>
+                <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+                <option value="04:00 PM - 06:00 PM">04:00 PM - 06:00 PM</option>
+                <option value="06:00 PM - 08:00 PM">06:00 PM - 08:00 PM</option>
+                <option value="08:00 PM - 10:00 PM">08:00 PM - 10:00 PM</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-gold" style="width: 100%; padding:14px; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-top:10px;">{{ sections.booking.cta_primary_label|default:"Book VIP Session" }}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 9.5: FREQUENTLY ASKED QUESTIONS (SERVER-SIDE RENDERED)
+       ========================================== -->
+  {% if faq_items %}
+  <section class="services-section" id="salon-faqs" style="background:var(--dark-bg); border-top:1px solid var(--border-color);">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">Client Guide &amp; Answers</span>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+    </div>
+    <div class="home-faq-accordion">
+      {% for faq in faq_items %}
+      <div class="home-faq-item {% if forloop.first %}active{% endif %}">
+        <button type="button" class="home-faq-question" onclick="this.parentElement.classList.toggle('active')">
+          <span>{{ faq.question }}</span>
+          <i data-lucide="chevron-down" style="width:18px; color:var(--gold); flex-shrink:0;"></i>
+        </button>
+        <div class="home-faq-answer">{{ faq.answer }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       SECTION 10: LOCATION & CONTACT US
+       ========================================== -->
+  {% if not sections.contact or sections.contact.is_visible %}
+  <section class="contact-section" id="contact">
+    <div class="section-title-wrapper">
+      <span class="section-subtitle">{{ sections.contact.subtitle|default:"Reach Out" }}</span>
+      <h2 class="section-title">{{ sections.contact.heading|default:"Contact & Location" }}</h2>
+    </div>
+    
+    <div class="contact-grid">
+      <!-- Contact details & Maps -->
+      <div class="contact-card">
+        <h3>{{ sections.contact.subheading|default:"Salon Location Details" }}</h3>
+        <p style="color:var(--text-muted); margin-bottom: 30px;">{{ sections.contact.body_text|default:"Visit us at our luxury salon location at Joari Building, Lumumba Drive, Roysambu or call ahead to book private services." }}</p>
+        
+        <ul class="info-list" style="list-style:none; display:flex; flex-direction:column; gap:20px; text-align:left;">
+          <li class="info-item" style="display:flex; gap:15px; align-items:center;">
+            <i data-lucide="map-pin" style="padding:10px; border-radius:50%; background:rgba(197,155,39,0.08); color:var(--gold);"></i>
+            <div>
+              <span class="info-label" style="display:block; font-size:0.75rem; color:var(--text-muted);">Address</span>
+              <span class="info-value" style="font-weight:600;">{{ business_info.physical_address|default:"Joari Building, Lumumba Drive, Roysambu, Nairobi" }}</span>
+            </div>
+          </li>
+          <li class="info-item" style="display:flex; gap:15px; align-items:center;">
+            <i data-lucide="phone-call" style="padding:10px; border-radius:50%; background:rgba(197,155,39,0.08); color:var(--gold);"></i>
+            <div>
+              <span class="info-label" style="display:block; font-size:0.75rem; color:var(--text-muted);">Phone &amp; WhatsApp</span>
+              <span class="info-value" style="font-weight:600;">{{ business_info.phone_number|default:"0795005029" }}</span>
+            </div>
+          </li>
+          <li class="info-item" style="display:flex; gap:15px; align-items:center;">
+            <i data-lucide="mail" style="padding:10px; border-radius:50%; background:rgba(197,155,39,0.08); color:var(--gold);"></i>
+            <div>
+              <span class="info-label" style="display:block; font-size:0.75rem; color:var(--text-muted);">Email</span>
+              <a href="mailto:{{ business_info.email_address|default:'info@joesnailsparlour.co.ke' }}" class="info-value" style="font-weight:600; color:inherit; text-decoration:none;">{{ business_info.email_address|default:"info@joesnailsparlour.co.ke" }}</a>
+            </div>
+          </li>
+          <li class="info-item" style="display:flex; gap:15px; align-items:center;">
+            <i data-lucide="clock" style="padding:10px; border-radius:50%; background:rgba(197,155,39,0.08); color:var(--gold);"></i>
+            <div>
+              <span class="info-label" style="display:block; font-size:0.75rem; color:var(--text-muted);">Business Hours</span>
+              <span class="info-value" style="font-weight:600;">{{ business_info.opening_hours|default:"Monday - Sunday: 8:00 AM - 10:00 PM" }}</span>
+            </div>
+          </li>
+        </ul>
+        
+        <!-- Maps Link -->
+        <div class="map-wrapper" style="margin-top:25px;">
+          <div class="map-placeholder" style="border:1px solid var(--border-color); border-radius:12px; padding:30px; text-align:center;">
+            <i data-lucide="map" style="width: 48px; height: 48px; color:var(--gold); margin-bottom:10px;"></i>
+            <h4 style="color:var(--text-dark); margin-bottom: 5px;">Interactive Navigation Map</h4>
+            <p style="font-size: 0.8rem; color:var(--text-muted); max-width: 300px; margin: 0 auto 15px auto;">{{ business_info.physical_address|default:"Joari Building, Lumumba Drive, Roysambu, Nairobi" }}</p>
+            <a href="{{ sections.contact.cta_primary_url|default:business_info.google_maps_url|default:"https://maps.google.com/?q=Joari+Building+Lumumba+Drive+Roysambu" }}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding: 8px 18px; font-size:0.75rem;">{{ sections.contact.cta_primary_label|default:"Open Google Maps" }}</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Lead Message Capture Form -->
+      <div class="contact-form">
+        <h3>Send Enquiry Message</h3>
+        <form id="contact-message-form" onsubmit="handleContactMessage(event)">
+          <div class="form-group">
+            <label class="form-label" for="contact-name">Your Name</label>
+            <input type="text" id="contact-name" class="form-input" placeholder="Full name" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="contact-phone">Phone Number</label>
+            <input type="tel" id="contact-phone" class="form-input" placeholder="WhatsApp phone number" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="contact-text">Message / Enquiries</label>
+            <textarea id="contact-text" class="form-input" rows="4" placeholder="How can we serve you today?" required style="resize:none;"></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-gold" style="width:100%;">{{ sections.contact.cta_secondary_label|default:"Submit Message" }}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <h4 style="font-family:var(--font-serif); font-size: 1.4rem; color: var(--white); margin-bottom: 15px;">{{ business_info.business_name|default:"JOE'S NAILS PARLOUR"|upper }}</h4>
+        <p>{{ business_info.business_description|default:"A luxury beauty salon and home to Legend K Beauty Academy helping you discover absolute elegance and beauty. Experience VIP nail care, lashes styling, microshading, and face therapy treatments." }}</p>
+        <div class="social-links">
+          <a href="{{ business_info.instagram_url|default:'#' }}" class="social-btn" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+          <a href="{{ business_info.facebook_url|default:'#' }}" class="social-btn" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+          <a href="https://wa.me/{{ business_info.whatsapp_number|default:'254795005029' }}" class="social-btn" style="color:#25d366" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#loyal-club">Loyal Club VIP</a></li>
+          <li><a href="#services">Services Menu</a></li>
+          <li><a href="#gallery">Client Gallery</a></li>
+          <li><a href="/blog/">Beauty Blog</a></li>
+          {% for fpage in footer_quick_pages %}
+          <li><a href="{{ fpage.get_absolute_url }}">{{ fpage.get_footer_text }}</a></li>
+          {% endfor %}
+          {% for fpage in footer_service_pages %}
+          <li><a href="{{ fpage.get_absolute_url }}">{{ fpage.get_footer_text }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legend K Academy</h4>
+        <ul class="footer-links">
+          <li><a href="academy.html" target="_blank" rel="noopener noreferrer">Academy Portal</a></li>
+          <li><a href="academy.html#courses" target="_blank" rel="noopener noreferrer">Courses &amp; Tuition</a></li>
+          <li><a href="academy.html#campus-life" target="_blank" rel="noopener noreferrer">Student Experience</a></li>
+          <li><a href="academy.html#enroll" target="_blank" rel="noopener noreferrer">Online Enrollment</a></li>
+          <li><a href="#contact">Locate Academy (Roysambu)</a></li>
+          {% for fpage in footer_academy_pages %}
+          <li><a href="{{ fpage.get_absolute_url }}">{{ fpage.get_footer_text }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Admin portal</h4>
+        <ul class="footer-links">
+          <li><a href="/admin.html" target="_blank" rel="noopener noreferrer" style="font-weight:600; color:var(--gold);"><i data-lucide="lock" style="width:14px; display:inline-block; vertical-align:-2px; margin-right:4px;"></i> Staff Portal Login</a></li>
+          <li><a href="/sitemap.xml">XML Sitemap</a></li>
+          <li><a href="#contact">Direct Contacts</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 {{ business_info.business_name|default:"Joe's Nails Parlour" }}. All rights reserved.</p>
+      <p>Designed by Alex Asiago</p>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       MODAL WINDOWS & CELEBRATION OVERLAYS
+       ========================================== -->
+       
+  <!-- Loyal Club Registration Success Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Welcome to {{ business_info.business_name|default:"Joe's Nails Bar" }}!</h3>
+        <span class="modal-close" onclick="closeModal('success-modal')">&times;</span>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(197,155,39,0.1); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; color: var(--gold);">
+          <i data-lucide="check-circle" style="width:40px; height:40px;"></i>
+        </div>
+        <h4 style="font-size: 1.5rem; margin-bottom: 10px; font-family: var(--font-serif)">Congratulations <span id="success-name" style="color:var(--gold)">Client</span>!</h4>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 15px;">You are now registered in our Loyal Club database (ID: <span id="success-id" style="font-weight: 700; color:var(--text-dark)">JNP-XXXX</span>).</p>
+        
+        <div style="background: rgba(197,155,39,0.03); border: 1px solid var(--border-color); padding: 12px 15px; border-radius: 8px; text-align: left; margin-bottom: 15px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-size:0.85rem; color:var(--text-dark);"><strong>Services Selected:</strong> <span id="success-services-list" style="color:var(--gold)"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark);"><strong>Visit Number:</strong> <span id="success-visit-count" style="color:var(--gold); font-weight:700;"></span></div>
+        </div>
+        
+        <div style="background: rgba(197,155,39,0.03); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 10px;">
+          <strong style="color: var(--gold); font-size: 0.8rem; display: block; margin-bottom: 8px; text-transform: uppercase;">VIP Welcome Message:</strong>
+          <pre id="success-sms-preview" style="font-family: var(--font-sans); white-space: pre-wrap; font-size: 0.82rem; color: var(--text-dark); line-height: 1.4; margin:0;"></pre>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:center; width:100%;">
+        <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="closeModal('success-modal')">Awesome, Thank You!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- General Interactive Booking Modal -->
+  <div class="modal-overlay" id="booking-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Book an Appointment</h3>
+        <span class="modal-close" onclick="closeModal('booking-modal')">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="booking-form" onsubmit="handleBookingSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="book-name">Full Name</label>
+            <input type="text" id="book-name" class="form-input" placeholder="Your full name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="book-phone">WhatsApp Phone Number</label>
+            <input type="tel" id="book-phone" class="form-input" placeholder="e.g. 0722xxxxxx" required>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+            <div class="form-group">
+              <label class="form-label" for="book-date">Preferred Date</label>
+              <input type="date" id="book-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="book-slot">Session Slot</label>
+              <select id="book-slot" class="form-input" required>
+                <option value="" disabled selected>Select slot...</option>
+                <option value="08:00 AM - 10:00 AM">08:00 AM - 10:00 AM</option>
+                <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+                <option value="12:00 PM - 02:00 PM">12:00 PM - 02:00 PM</option>
+                <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+                <option value="04:00 PM - 06:00 PM">04:00 PM - 06:00 PM</option>
+                <option value="06:00 PM - 08:00 PM">06:00 PM - 08:00 PM</option>
+                <option value="08:00 PM - 10:00 PM">08:00 PM - 10:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 15px;">Secure Booking Slot</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Confirmation & Forward to WhatsApp Modal -->
+  <div class="modal-overlay" id="booking-success-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Booking Confirmation</h3>
+        <span class="modal-close" onclick="closeModal('booking-success-modal')">&times;</span>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(37,211,102,0.15); border: 2px solid #25D366; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; color: #25D366;">
+          <i data-lucide="check-circle" style="width:36px; height:36px;"></i>
+        </div>
+        <h4 style="font-size: 1.4rem; margin-bottom: 8px; color:var(--text-dark);">Appointment Slot Reserved!</h4>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Your booking has been saved in our database. Send details to Joe's Nails Bar for instant confirmation.</p>
+        
+        <div style="background: rgba(197,155,39,0.03); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>Client Name:</strong> <span id="booking-confirm-name"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>WhatsApp Phone:</strong> <span id="booking-confirm-phone"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>Date &amp; Slot:</strong> <span id="booking-confirm-date" style="color:var(--gold)"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark);"><strong>Booking ID:</strong> <span id="booking-confirm-id" style="color:var(--gold)"></span></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; flex-direction:column; gap:10px; width:100%;">
+        <button class="btn btn-gold" style="background:#25D366; color:#fff; border-color:#25D366; width:100%; padding:12px; font-weight:700; font-size:0.88rem;" onclick="forwardBookingToWhatsApp()"><i data-lucide="message-square" style="width:16px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Send Booking Details to Joe's Nails Bar</button>
+        <button class="btn btn-outline" style="width:100%; padding:12px;" onclick="closeModal('booking-success-modal')">Awesome, Thank You</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academy Enrollment Modal -->
+  <div class="modal-overlay" id="enroll-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Legend K Beauty Academy Portal</h3>
+        <span class="modal-close" onclick="closeModal('enroll-modal')">&times;</span>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Secure your slot for the upcoming intake at Legend K Beauty Academy.</p>
+        <form onsubmit="handleStudentEnroll(event)">
+          <div class="form-group">
+            <label class="form-label" for="enroll-name">Full Name</label>
+            <input type="text" id="enroll-name" class="form-input" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="enroll-phone">Phone Number</label>
+            <input type="tel" id="enroll-phone" class="form-input" placeholder="e.g. 0722xxxxxx" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="enroll-course">Choose Academy Course</label>
+            <select id="enroll-course" class="form-input" required>
+              <option value="">-- Choose Course --</option>
+              <option value="Master Nail Technology Course">Master Nail Technology Course (KSh 15,000 / month)</option>
+              <option value="Professional Lash Artistry">Professional Lash Artistry Course (KSh 15,000 / month)</option>
+              <option value="Ombré Microshading Artistry">Eyebrow Mapping &amp; Ombré Microshading (KSh 30,000 / month)</option>
+              <option value="Lip Blush PMU Artistry">Lip Blush PMU Artistry (KSh 50,000 / month)</option>
+              <option value="Glam Makeup Artistry">Glam Makeup Artistry &amp; Skin Glow (KSh 30,000 / month)</option>
+              <option value="Executive Beauty Diploma">Executive Beauty Specialist Diploma - All Programs (KSh 85,000)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 15px;">Submit Registration</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academy Enrollment Success Modal -->
+  <div class="modal-overlay" id="enroll-success-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Legend K Academy Confirmed</h3>
+        <span class="modal-close" onclick="closeModal('enroll-success-modal')">&times;</span>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(37,211,102,0.15); border: 2px solid #25D366; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; color: #25D366;">
+          <i data-lucide="check-circle" style="width:36px; height:36px;"></i>
+        </div>
+        <h4 style="font-size: 1.4rem; margin-bottom: 8px; color:var(--text-dark);">Application Received!</h4>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Your enrollment has been successfully recorded in our database. Connect with our Legend K Academy advisor on WhatsApp to confirm details.</p>
+        
+        <div style="background: rgba(197,155,39,0.03); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>Student Name:</strong> <span id="enroll-confirm-name"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>Phone Number:</strong> <span id="enroll-confirm-phone"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark); margin-bottom:6px;"><strong>Selected Course:</strong> <span id="enroll-confirm-course" style="color:var(--gold); font-weight: 700;"></span></div>
+          <div style="font-size:0.85rem; color:var(--text-dark);"><strong>Enrollment ID:</strong> <span id="enroll-confirm-id" style="color:var(--gold)"></span></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; flex-direction:column; gap:10px; width:100%;">
+        <button class="btn btn-gold" style="background:#25D366; color:#fff; border-color:#25D366; width:100%; padding:12px; font-weight:700; font-size:0.88rem;" onclick="forwardEnrollmentToWhatsApp()"><i data-lucide="message-square" style="width:16px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i> Chat with Legend K Advisor</button>
+        <button class="btn btn-outline" style="width:100%; padding:12px;" onclick="closeModal('enroll-success-modal')">Close Window</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zoomable Photo Lightbox -->
+  <div class="modal-overlay" id="lightbox-modal" onclick="closeModal('lightbox-modal')" style="background: rgba(0,0,0,0.95)">
+    <span class="modal-close" style="position:absolute; top:30px; right:40px; font-size:3rem; color:#fff;" onclick="closeModal('lightbox-modal')">&times;</span>
+    <div style="max-width: 80%; max-height: 80%; display: flex; flex-direction: column; justify-content: center; align-items: center;" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Lightbox View" style="max-width: 100%; max-height: 70vh; border: 2px solid var(--gold); border-radius: var(--radius-sm); object-fit: contain;">
+      <h3 id="lightbox-title" style="margin-top: 20px; font-size:1.6rem; color:var(--white);">Nails</h3>
+      <p id="lightbox-desc" style="color:#ccc; font-size:0.95rem; margin-top:5px; text-align:center;">Description</p>
+      <span id="lightbox-price" style="font-family: var(--font-serif); color: var(--gold); font-size:1.4rem; font-weight:700; margin-top: 10px;">KSh 0</span>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Chat Widget -->
+  <div class="floating-whatsapp-widget" style="position:fixed; bottom:30px; right:30px; z-index:998; display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+    <div class="whatsapp-bubble" id="whatsapp-bubble" style="background:#fff; color:#333; padding:15px; border-radius:12px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); display:none; max-width:250px; font-size:0.85rem; border:1px solid #ddd; animation: fadeInUp 0.4s ease;">
+      <span style="font-weight:600; color:var(--gold); display:block; margin-bottom:5px;">{{ business_info.business_name|default:"Joe's Nails" }} Assistant</span>
+      Hi there! How can we make your day special today? Send us a quick chat for bookings and directions!
+      <a href="https://wa.me/{{ business_info.whatsapp_number|default:'254795005029' }}" target="_blank" rel="noopener noreferrer" style="background:#25d366; color:#fff; display:block; text-align:center; padding:8px; border-radius:6px; font-weight:600; text-transform:uppercase; font-size:0.75rem; margin-top:10px;">Chat Now</a>
+    </div>
+    <button onclick="toggleWhatsappBubble()" aria-label="Open WhatsApp Chat" style="width:60px; height:60px; border-radius:50%; background:#25d366; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 10px 25px rgba(37,211,102,0.4); border:none; cursor:pointer; font-size:1.6rem;">
+      <i data-lucide="message-circle" style="width:30px; height:30px;"></i>
+    </button>
+  </div>
+
+  <!-- High-Performance AJAX Client & Gold Loading Engine -->
+  <script src="/js/ajax-client.js"></script>
+  <!-- Client App Logic Script -->
+  <script src="/js/app.js?v=17"></script>
+{% include "parlour/body_close_tracking_partial.html" %}
+</body>
+</html>

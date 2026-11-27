@@ -1,0 +1,11 @@
+{% if global_tracking %}
+  {% if global_tracking.google_tag_manager_id %}
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ global_tracking.google_tag_manager_id }}"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  {% endif %}
+  {% if global_tracking.body_opening_code %}
+  <!-- Custom Global Body Opening Code -->
+  {{ global_tracking.body_opening_code|safe }}
+  {% endif %}
+{% endif %}

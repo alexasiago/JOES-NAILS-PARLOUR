@@ -1,0 +1,22 @@
+{
+  "name": "Joe's Nails Bar",
+  "short_name": "Joe's Nails",
+  "description": "Joe's Nails Bar - Premium Luxury Beauty Salon & Loyal Club Membership",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBFB",
+  "theme_color": "#C59B27",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Joe's Nails Bar & Legend K Beauty Academy
+# Python & Django Tech Stack Dependencies
+Django>=5.0.0,<7.0.0
+Pillow>=10.0.0

@@ -1,0 +1,511 @@
+{
+  "members": [
+    {
+      "id": "JNP-1001",
+      "fullName": "Jane Doe",
+      "phoneNumber": "0795005029",
+      "birthday": "1995-07-10",
+      "birthdayMonth": 7,
+      "services": [
+        "Nails",
+        "Eyelashes"
+      ],
+      "dateRegistered": "2026-07-24",
+      "timeRegistered": "14:30:15",
+      "lastSmsSent": "Welcome to Loyal Club on 2026-07-24",
+      "reminderStatus": "Pending",
+      "membershipStatus": "Active",
+      "earlyBirthdaySmsSent": false,
+      "birthdaySmsSent": false,
+      "birthdayDiscountRedeemed": false,
+      "lastBirthdayContactDate": "",
+      "visitCount": 1
+    },
+    {
+      "id": "JNP-1002",
+      "fullName": "Jane Doe Test Agent",
+      "phoneNumber": "0722123456",
+      "birthday": "",
+      "birthdayMonth": null,
+      "services": [
+        "Nails",
+        "Eyelashes"
+      ],
+      "dateRegistered": "2026-07-24",
+      "timeRegistered": "01:18:48",
+      "lastSmsSent": "Welcome to Loyal Club on 2026-07-24",
+      "reminderStatus": "Pending",
+      "membershipStatus": "Active",
+      "earlyBirthdaySmsSent": false,
+      "birthdaySmsSent": false,
+      "birthdayDiscountRedeemed": false,
+      "lastBirthdayContactDate": "",
+      "visitCount": 1
+    },
+    {
+      "id": "JNP-1003",
+      "fullName": "Alex asiago",
+      "phoneNumber": "0757792668",
+      "birthday": "1998-09-27",
+      "birthdayMonth": 9,
+      "services": [
+        "Eyelashes",
+        "Facials"
+      ],
+      "dateRegistered": "2026-09-14",
+      "timeRegistered": "12:11:03",
+      "lastSmsSent": "Visit logged on 2026-10-08",
+      "reminderStatus": "Pending",
+      "membershipStatus": "Active",
+      "earlyBirthdaySmsSent": false,
+      "birthdaySmsSent": false,
+      "birthdayDiscountRedeemed": false,
+      "lastBirthdayContactDate": "",
+      "visitCount": 2
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "service": "Gel X Extensions",
+      "price": "2000",
+      "description": "Premium Gel X Nail Extensions with modern chrome finish.",
+      "category": "Nails",
+      "image": "/uploads/upload-1791450482946-560.jpg",
+      "title": "Gel X Extensions"
+    },
+    {
+      "id": "gal-2",
+      "service": "Classic Lash Extension",
+      "price": "1500",
+      "description": "Natural-looking classic individual lashes that extend length and volume.",
+      "category": "Eyelashes",
+      "image": "/uploads/upload-1791450442676-264.jpg",
+      "title": "Classic Lash Extension"
+    },
+    {
+      "id": "gal-4",
+      "service": "Flawless Glam Makeup",
+      "price": "2000",
+      "description": "Radiant glam bridal and event makeup artistry with sculpted finish.",
+      "category": "Makeup",
+      "image": "/uploads/upload-1791450394631-869.jpg",
+      "title": "Flawless Glam Makeup"
+    },
+    {
+      "id": "gal-6",
+      "service": "Lip Blush PMU",
+      "price": "15000",
+      "description": "Natural rosy pink lip blush semi-permanent tinting for luscious, defined lips.",
+      "category": "Lip Blush",
+      "image": "/uploads/upload-1791450005527-29.jpg",
+      "title": "Lip Blush PMU"
+    },
+    {
+      "id": "gal-3",
+      "service": "Microshading Ombre",
+      "price": "4000",
+      "description": "Beautiful gradient microshading for permanent elegant shape.",
+      "category": "Eyebrows",
+      "image": "/uploads/upload-1791449951236-799.jpg",
+      "title": "Microshading Ombre"
+    },
+    {
+      "id": "gal-5",
+      "service": "Full Glam Makeup",
+      "price": "2000",
+      "description": "Full glam bridal and event makeup including eyelashes.",
+      "category": "Makeup",
+      "image": "/uploads/upload-1791449915652-126.jpg",
+      "title": "Full Glam Makeup"
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-1",
+      "title": "Gel X Nail Extensions (Verified)",
+      "category": "Nails",
+      "description": "Premium acrylics, overlay, chrome art, gel manicures, and custom nail care.",
+      "image": "/uploads/upload-1791452714588-242.jpg"
+    },
+    {
+      "id": "srv-2",
+      "title": "Eyelash Extensions",
+      "category": "Eyelashes",
+      "description": "Volume, classic, and lash clusters designed to emphasize depth and natural allure.",
+      "image": "/uploads/upload-1791452745369-729.jpg"
+    },
+    {
+      "id": "srv-3",
+      "title": "Eyebrows Design",
+      "category": "Eyebrows",
+      "description": "Sleek microshading ombre, precision shaping, and tinting for defined elegance.",
+      "image": "/uploads/upload-1791452817842-887.jpg"
+    },
+    {
+      "id": "srv-4",
+      "title": "Professional Makeup",
+      "category": "Makeup",
+      "description": "Full glam bridal & event makeup, touch-ups, and radiant skin prep for any occasion.",
+      "image": "/uploads/upload-1791452917844-987.jpg"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-1",
+      "title": "WELCOME OFFER",
+      "description": "Get a special discount on your first visit to Joe's Nails Bar.",
+      "discountPercent": 10,
+      "expiryDate": "2026-12-31",
+      "active": true
+    },
+    {
+      "id": "off-1789393631723",
+      "title": "Birthday Offer",
+      "description": "",
+      "discountPercent": 5,
+      "expiryDate": "2026-09-15",
+      "active": true
+    }
+  ],
+  "settings": {
+    "birthdayCampaignsEnabled": true,
+    "birthdayDiscountPercent": 5,
+    "welcomeSmsTemplate": "Good Morning {Customer Name},\n\nThank you for choosing Joe's Nails Bar for {Selected Services}.\n\nWe are excited to serve you.\n\nRemember to request:\n\u2713 Free WiFi Password\n\u2713 Complimentary Glass of Water\n\u2713 Free Face Mask\n\nWe look forward to seeing you again.\n\nJoe's Nails Bar\n0795005029",
+    "earlyBirthdayTemplate": "Hello {Customer Name},\n\nEarly Birthday Wishes from Joe's Nails Bar!\n\nAs you prepare to start a wonderful new year of your life, we wish you happiness, success, good health and endless beauty.\n\nAs a special gift from us, enjoy a {Discount}% Birthday Discount on any service when you visit Joe's Nails Bar.\n\nOffer Valid: Today and Tomorrow Only.\n\nWe look forward to celebrating with you.\n\nJoe's Nails Bar\nJoari Building, Lumumba Drive, Roysambu\nCall/WhatsApp: 0795005029",
+    "birthdayTemplate": "Happy Birthday {Customer Name}!\n\nToday is all about you.\n\nThe entire Joe's Nails Bar family wishes you a beautiful birthday filled with happiness, success and unforgettable moments.\n\nThank you for being part of our Loyal Club family.\n\nWe look forward to serving you and making your day even more special.\n\nEnjoy your special day.\n\nJoe's Nails Bar\n0795005029",
+    "reminder21DayTemplate": "Hello {Customer Name},\n\nIt has been 3 weeks since your last visit to Joe's Nails Bar.\n\nWe have missed you.\n\nBook your next appointment today and continue enjoying our premium beauty services.\n\nCall:\n0795005029\n\nJoe's Nails Bar",
+    "thankYouTemplate": "Hi {Customer Name} Thank you for coming today to our shop we hope you had an amazing experience. Remember to always fill the Loyal Club form when you visit to be eligible for a 5% discount on your 5th visit. [Verified]",
+    "reward5pctTemplate": "Hello {Customer Name}! Congratulations! \ud83c\udf1f You have visited Joe's Nails Bar {Visit Count} times and are now eligible for a 5% discount on your next visit! Thank you for your loyalty. Book your next appointment today to redeem your reward! \ud83d\udc96",
+    "mainHeroImage": "/assets/beauty_salon_hero.png"
+  },
+  "sms_logs": [],
+  "bookings": [
+    {
+      "id": "bk-1784933364548",
+      "fullName": "Booking User Test",
+      "phoneNumber": "0722987654",
+      "bookingDate": "2026-07-28T08:00:00",
+      "slot": "08:00 AM - 10:00 AM",
+      "status": "Pending",
+      "createdDate": "2026-07-24T22:49:24.548Z"
+    },
+    {
+      "id": "bk-1785156356362",
+      "fullName": "Wanjiku Njoroge",
+      "phoneNumber": "0722987654",
+      "bookingDate": "2026-07-29T02:00:00",
+      "slot": "02:00 PM - 04:00 PM",
+      "status": "Pending",
+      "createdDate": "2026-07-27T12:45:56.362Z"
+    },
+    {
+      "id": "bk-1785156529659",
+      "fullName": "alice maina",
+      "phoneNumber": "0799005180",
+      "bookingDate": "2026-07-29T08:00:00",
+      "slot": "08:00 AM - 10:00 AM",
+      "status": "Pending",
+      "createdDate": "2026-07-27T12:48:49.659Z"
+    },
+    {
+      "id": "bk-1789377907972",
+      "fullName": "alex asiago",
+      "phoneNumber": "0757792668",
+      "bookingDate": "2026-09-15T10:00:00",
+      "slot": "10:00 AM - 12:00 PM",
+      "status": "Confirmed",
+      "createdDate": "2026-09-14T09:25:07.973Z"
+    },
+    {
+      "id": "BKG-7811",
+      "fullName": "Django Test Client",
+      "phoneNumber": "0712345678",
+      "bookingDate": "2026-09-16T10:00:00",
+      "slot": "10:00 AM",
+      "status": "confirmed",
+      "createdAt": "2026-09-15T00:30:24.485027"
+    }
+  ],
+  "visits": [
+    {
+      "id": "visit-1784931528112-441",
+      "memberId": "JNP-1002",
+      "fullName": "Jane Doe Test Agent",
+      "phoneNumber": "0722123456",
+      "services": [
+        "Nails",
+        "Eyelashes"
+      ],
+      "date": "2026-07-24",
+      "time": "01:18:48"
+    },
+    {
+      "id": "visit-1789377063058-808",
+      "memberId": "JNP-1003",
+      "fullName": "Alex asiago",
+      "phoneNumber": "0757792668",
+      "services": [
+        "Eyelashes",
+        "Facials"
+      ],
+      "date": "2026-09-14",
+      "time": "12:11:03"
+    },
+    {
+      "id": "visit-1791456402661-605",
+      "memberId": "JNP-1003",
+      "fullName": "Alex asiago",
+      "phoneNumber": "0757792668",
+      "services": [
+        "Eyelashes"
+      ],
+      "date": "2026-10-08",
+      "time": "13:46:42"
+    }
+  ],
+  "students": [
+    {
+      "id": "STU-1001",
+      "fullName": "Verification Student",
+      "phoneNumber": "0712345678",
+      "course": "Nail Technology",
+      "dateRegistered": "2026-07-24",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-1002",
+      "fullName": "Verification Student",
+      "phoneNumber": "0712345678",
+      "course": "Nail Technology",
+      "dateRegistered": "2026-07-24",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-1003",
+      "fullName": "Verification Student",
+      "phoneNumber": "0712345678",
+      "course": "Nail Technology",
+      "dateRegistered": "2026-07-24",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-1005",
+      "fullName": "Verification Student",
+      "phoneNumber": "0712345678",
+      "course": "Nail Technology",
+      "dateRegistered": "2026-07-27",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-1006",
+      "fullName": "Alex Test Student",
+      "phoneNumber": "0712345678",
+      "course": "Eyelash Extensions",
+      "preferredBatch": "Morning Batch",
+      "experienceLevel": "Complete Beginner",
+      "dateRegistered": "2026-09-13",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-1007",
+      "fullName": "Alex Test Student",
+      "phoneNumber": "0712345678",
+      "course": "Master Nail Technology Course",
+      "preferredBatch": "Morning Batch",
+      "experienceLevel": "Complete Beginner",
+      "dateRegistered": "2026-09-14",
+      "status": "Contacted"
+    },
+    {
+      "id": "STU-1008",
+      "fullName": "Alex Test Student",
+      "phoneNumber": "0712345678",
+      "course": "Executive Beauty Diploma (All-in-One)",
+      "preferredBatch": "Morning Batch",
+      "experienceLevel": "Complete Beginner",
+      "dateRegistered": "2026-09-14",
+      "status": "Pending"
+    },
+    {
+      "id": "STU-9437",
+      "fullName": "Django Student",
+      "phoneNumber": "0787654321",
+      "course": "Nail Artistry Masterclass",
+      "preferredBatch": "Morning Batch (9AM - 12PM)",
+      "experienceLevel": "Beginner",
+      "status": "enrolled",
+      "enrollmentDate": "2026-09-15"
+    }
+  ],
+  "academy_courses": [
+    {
+      "id": "crs-1",
+      "name": "Master Nail Technology Course (Verified)",
+      "category": "Specialized Training",
+      "ribbon": "Most Popular",
+      "duration": "1 Month",
+      "classSize": "Max 100 Students/Batch",
+      "overview": "Master state-of-the-art nail sculpting and care. From Russian dry e-file prep to luxury Gel X and 3D acrylic sculpting.",
+      "modules": [
+        "Nail Anatomy, Sanitization & Russian Dry Manicure (E-File)",
+        "Acrylic Sculpting, Form Fitting & Apex Architecture",
+        "Gel X Soft Gel Extensions & Polygel Overlay Systems",
+        "Baby Boomer Ombr\u00e9, French Encapsulation & Marble Art",
+        "Chrome, 3D Charms, Crystals & Freehand Nail Artistry",
+        "Luxury Spa Pedicures, Callus Removal & Gel Polish Finishing"
+      ],
+      "kitIncluded": "All Studio Training Equipment, UV Lamps, Drills & Products Provided in Class",
+      "fee": 15000,
+      "image": "/uploads/upload-1789388237221-740.jpeg"
+    },
+    {
+      "id": "crs-2",
+      "name": "Professional Lash Artistry",
+      "category": "High Demand Skill",
+      "ribbon": "High ROI",
+      "duration": "1 Month",
+      "classSize": "Max 20 Students/Batch",
+      "overview": "Comprehensive lash mapping, isolation, and volume fan crafting. Build a lucrative lash clientele with advanced techniques.",
+      "modules": [
+        "Natural Lash Health, Growth Cycles & Safe Isolation",
+        "Classic 1:1 Individual Lash Extension Application",
+        "Hybrid Lash Feathering & Textured Styling",
+        "Russian Volume Hand-Made 3D-6D Fan Techniques",
+        "Mega Volume & Wispy Wet-Look Kim K Styling",
+        "Safe Lash Removal, Refills & Aftercare Consultations"
+      ],
+      "kitIncluded": "Full Studio Lash Workstations, Mannequins, Tweezers & Trays Provided in Class",
+      "fee": 20000,
+      "image": "/uploads/upload-1789417964655-997.jpg"
+    },
+    {
+      "id": "crs-3",
+      "name": "Ombr\u00e9 Microshading Artistry",
+      "category": "Semi-Permanent PMU",
+      "ribbon": "High Value",
+      "duration": "1 Month",
+      "classSize": "Max 6 Students/Batch",
+      "overview": "Enter the high-earning semi-permanent cosmetics industry. Master machine pixel-shading and golden ratio facial mapping.",
+      "modules": [
+        "Brow Symmetry & Golden Ratio String Mapping Technique",
+        "Skin Undertones, Pigment Theory & Color Correction",
+        "Wireless Rotary Machine Handling, Needle Depth & Speed",
+        "Gradient Powder Ombr\u00e9 Shading & Pixel Technique",
+        "Pre-Procedure Numbing, Sanitation & Bloodborne Pathogens",
+        "Healing Stages, Touch-up Sessions & Aftercare Regimen"
+      ],
+      "kitIncluded": "Wireless PMU Machines, Cartridges, Pigments & Practice Skins Provided in Class",
+      "fee": 30000,
+      "image": "/assets/student_starter_kit.jpg"
+    },
+    {
+      "id": "crs-4",
+      "name": "Glam Makeup & Skin Prep",
+      "category": "Bridal & Editorial",
+      "ribbon": "Creative Passion",
+      "duration": "1 Month",
+      "classSize": "Max 8 Students/Batch",
+      "overview": "From camera-ready bridal makeup to clean everyday beauty and soft glam. Includes skin analysis and business pricing.",
+      "modules": [
+        "Skin Typing, Dermaplaning Prep & Flawless Base Artistry",
+        "Color Wheel Matching & High-Definition Concealing",
+        "Facial Contouring, Highlighting & Nose Sculpting",
+        "Eye Styling: Cut Crease, Smokey Eyes & Winged Liner",
+        "Long-Lasting Bridal Makeup & Photography Lighting",
+        "Client Consultation, Brush Hygiene & Portfolio Photography"
+      ],
+      "kitIncluded": "Professional Studio Brushes, Luxury Palettes & Ring Lighting Provided in Class",
+      "fee": 30000,
+      "image": "/assets/makeup_service_card.jpg"
+    },
+    {
+      "id": "crs-6",
+      "name": "Lip Blush PMU Artistry",
+      "category": "Semi-Permanent PMU",
+      "ribbon": "High In-Demand",
+      "duration": "1 Month",
+      "classSize": "Max 6 Students/Batch",
+      "overview": "Master the art of permanent lip blushing, dark lip neutralization, outline definition, and seamless pixel color saturation.",
+      "modules": [
+        "Lip Tissue Anatomy, Histology & Safe PMU Sanitation Protocols",
+        "Color Wheel Science & Melanin-Rich Dark Lip Neutralization",
+        "Cupid's Bow Mapping, Asymmetry Correction & Border Definition",
+        "Wireless PMU Rotary Pen Calibration, Needle Depth & Speed",
+        "Pixel Velvet Shading, Ombr\u00e9 Layering & Gradient Techniques",
+        "Topical Anesthetics, Healing Cycles & Touch-up Consultations"
+      ],
+      "kitIncluded": "Wireless PMU Lip Machines, Needles, Organic Pigments & Practice Skins Provided in Class",
+      "fee": 50000,
+      "image": "/assets/lip_blush_gallery.jpg"
+    },
+    {
+      "id": "crs-5",
+      "name": "Executive Beauty Diploma (All-in-One)",
+      "category": "Complete Entrepreneurship",
+      "ribbon": "Best Career Value",
+      "duration": "12 Weeks (Comprehensive)",
+      "classSize": "Max 6 Students/Batch",
+      "overview": "The ultimate master program combining Nails, Lashes, Microshading, Lip Blush PMU, and Makeup with salon entrepreneurship coaching.",
+      "modules": [
+        "All Masterclass Curriculums Included (Nails, Lashes, Microshading, Lip Blush, Makeup)",
+        "Salon Management, Pricing Strategy & Client Retention Systems",
+        "Social Media Branding, TikTok/IG Video Content & Photography",
+        "Business Registration, Licensing & Salon Location Scouting",
+        "Supplier Sourcing at Wholesale Rates in Kenya & Abroad",
+        "Priority Internship Placement at Joe's Nails Bar Salon"
+      ],
+      "kitIncluded": "All Studio Equipment Provided + 1-on-1 Salon Entrepreneurship & Internship Placement",
+      "fee": 85000,
+      "image": "/uploads/upload-1789417993460-573.jpg"
+    }
+  ],
+  "academy_gallery": [
+    {
+      "id": "gal-1",
+      "title": "Master Nail Sculpting & Gel X",
+      "category": "nails",
+      "categoryLabel": "Nail Technology",
+      "image": "/uploads/upload-1791448234290-165.jpg",
+      "description": "Students sculpting apex structure, flawless square curves, and modern French tip precision under master instructor supervision.",
+      "ribbonTitle": "Master Nail Sculpting & Gel X Art"
+    },
+    {
+      "id": "gal-2",
+      "title": "Lip Blush PMU & Neutralization",
+      "category": "pmu",
+      "categoryLabel": "Semi-Permanent PMU",
+      "image": "/uploads/upload-1791448254615-9.jpg",
+      "description": "Practicing velvet pixel shading, pigment saturation, and melanin-rich dark lip color correction with wireless rotary pens."
+    },
+    {
+      "id": "gal-3",
+      "title": "Bridal & Editorial Glam Artistry",
+      "category": "makeup",
+      "categoryLabel": "Glam Makeup",
+      "image": "/uploads/upload-1791448291250-883.jpg",
+      "description": "Mastering complexion contouring, eye cut-creases, false lash setting, and long-wear bridal radiance formulas."
+    },
+    {
+      "id": "gal-5",
+      "title": "Russian Dry Manicure & E-File Drills",
+      "category": "nails",
+      "categoryLabel": "Nail Technology",
+      "image": "/uploads/upload-1791448336922-563.jpg",
+      "description": "Mastering variable RPM electric drills, diamond flame bits, cuticle pocket cleaning, and smooth gel base leveling."
+    },
+    {
+      "id": "gal-8",
+      "title": "Accredited Certification & Graduation",
+      "category": "campus",
+      "categoryLabel": "Graduation Day",
+      "image": "/uploads/upload-1791448370074-541.jpg",
+      "description": "Graduating cohort receiving recognized diplomas, salon business startup coaching, professional portraits, and alumni club status."
+    }
+  ],
+  "academy_media": {
+    "heroImage": "/uploads/upload-1791448453746-103.jpg",
+    "kitImage": "/assets/student_starter_kit.jpg",
+    "homeImage": "/uploads/upload-1791448416438-714.jpg"
+  }
+}
